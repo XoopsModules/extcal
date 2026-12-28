@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * extCal module.
@@ -10,7 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright    XOOPS Project (https://xoops.org)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL (https://www.gnu.org/licenses/gpl-2.0.html/)
  *
  * @since        2.5.0
@@ -20,11 +20,14 @@
 
 /** @var Xmf\Module\Admin $adminObject */
 
-require_once __DIR__ . '/admin_header.php';
-xoops_cp_header();
+use Xmf\Module\Admin;
 
-$adminObject->displayNavigation(basename(__FILE__));
-$adminObject::setPaypal('xoopsfoundation@gmail.com');
-$adminObject->displayAbout(false);
+/** @var Admin $adminObject */
+require_once __DIR__ . '/admin_header.php';
+$moduleWorkspace->header();
+
+$moduleWorkspace->navigation($adminObject, basename(__FILE__));
+Admin::setPaypal('xoopsfoundation@gmail.com');
+echo \Xoops\ModuleTools\Admin\Workspace::moduleAbout($GLOBALS['xoopsModule'], 'xoopsfoundation@gmail.com');
 
 require_once __DIR__ . '/admin_footer.php';

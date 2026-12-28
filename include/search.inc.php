@@ -1,10 +1,8 @@
-<?php
-
-
+<?php declare(strict_types=1);
 
 use XoopsModules\Extcal\{
-    Helper,
-    EventHandler
+    EventHandler,
+    Helper
 };
 
 /**
@@ -18,9 +16,8 @@ use XoopsModules\Extcal\{
  */
 function extcal_search($queryarray, $andor, $limit, $offset, $userid)
 {
-    global $xoopsUser;
 
     $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
 
-    return $eventHandler->getSearchEvent3($queryarray, $andor, $limit, $offset, $userid, $xoopsUser);
+    return $eventHandler->searchEvents(is_array($queryarray) ? $queryarray : null, (string)$andor, (int)$limit, (int)$offset, (int)$userid);
 }

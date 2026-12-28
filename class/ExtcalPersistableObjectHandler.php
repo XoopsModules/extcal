@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,7 +15,6 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
@@ -54,16 +53,16 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      * @param string              $tablename Name of database table
      * @param string              $classname Name of Class, this handler is managing
      * @param string              $keyname   Name of the property, holding the key
-     * @param bool                $idenfierName
+     * @param bool                $identifierName
      */
-    public function __construct(\XoopsDatabase $db, $tablename, $classname, $keyname, $idenfierName = false)
+    public function __construct(\XoopsDatabase $db, $tablename, $classname, $keyname, $identifierName = false)
     {
         parent::__construct($db);
         $this->table     = $db->prefix($tablename);
         $this->keyName   = $keyname;
         $this->className = $classname;
-        if (false !== $idenfierName) {
-            $this->identifierName = $idenfierName;
+        if (false !== $identifierName) {
+            $this->identifierName = $identifierName;
         }
     }
 
@@ -71,9 +70,9 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      * Constructor.
      * @param mixed $isNew
      */
-    //    public function ExtcalPersistableObjectHandler($db, $tablename, $classname, $keyname, $idenfierName = false)
+    //    public function ExtcalPersistableObjectHandler($db, $tablename, $classname, $keyname, $identifierName = false)
     //    {
-    //        $this->__construct($db, $tablename, $classname, $keyname, $idenfierName);
+    //        $this->__construct($db, $tablename, $classname, $keyname, $identifierName);
     //    }
 
     /**
@@ -96,9 +95,9 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     /**
      * retrieve an object.
      *
-     * @param mixed $id ID of the object - or array of ids for joint keys. Joint keys MUST be given in the same order as in the constructor
-     * @param null|array  $fields
-     * @param bool  $as_object
+     * @param mixed      $id ID of the object - or array of ids for joint keys. Joint keys MUST be given in the same order as in the constructor
+     * @param null|array $fields
+     * @param bool       $as_object
      *
      * @return mixed reference to the object, FALSE if failed
      *
@@ -126,9 +125,9 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     /**
      * retrieve objects from the database.
      *
-     * @param \CriteriaElement $criteria {@link CriteriaElement} conditions to be met
-     * @param bool             $idAsKey  use the ID as key for the array?
-     * @param bool             $asObject return an array of objects?
+     * @param \CriteriaElement|null $criteria {@link CriteriaElement} conditions to be met
+     * @param bool                  $idAsKey  use the ID as key for the array?
+     * @param bool                  $asObject return an array of objects?
      *
      * @return array
      */
@@ -137,7 +136,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
         $ret   = [];
         $limit = $start = 0;
         $sql   = 'SELECT * FROM ' . $this->table;
-        if (isset($criteria) && $criteria !== null) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' != $criteria->getSort()) {
                 $sql .= ' ORDER BY ' . $criteria->getSort() . ' ' . $criteria->getOrder();
@@ -158,15 +157,18 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     /**
      * Convert a database resultset to a returnable array.
      *
-     * @param \XoopsObject $result  database resultset
-     * @param bool         $idAsKey - should NOT be used with joint keys
-     * @param bool         $asObject
+     * @param \mysqli_result $result  database resultset
+     * @param bool           $idAsKey - should NOT be used with joint keys
+     * @param bool           $asObject
      *
      * @return array
      */
     public function convertResultSet($result, $idAsKey = false, $asObject = true)
     {
         $ret = [];
+        if (!$this->db->isResultSet($result)) {
+            return $ret;
+        }
         while (false !== ($myrow = $this->db->fetchArray($result))) {
             $obj = $this->create(false);
             $obj->assignVars($myrow);
@@ -181,15 +183,15 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
                     }
                     $ret[] = $row;
                 }
-            } else if ($asObject) {
-                $ret[$myrow[$this->keyName]] = $obj;
-            } else {
-                $row  = [];
-                $vars = &$obj->getVars();
-                foreach (\array_keys($vars) as $i) {
-                    $row[$i] = $obj->getVar($i);
-                }
-                $ret[$myrow[$this->keyName]] = $row;
+            } elseif ($asObject) {
+                    $ret[$myrow[$this->keyName]] = $obj;
+                } else {
+                    $row  = [];
+                    $vars = &$obj->getVars();
+                    foreach (\array_keys($vars) as $i) {
+                        $row[$i] = $obj->getVar($i);
+                    }
+                    $ret[$myrow[$this->keyName]] = $row;
             }
             unset($obj);
         }
@@ -201,8 +203,8 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      * Retrieve a list of objects as arrays - DON'T USE WITH JOINT KEYS.
      *
      * @param \CriteriaCompo|\CriteriaElement|null $criteria {@link CriteriaCompo|\CriteriaElement} conditions to be met
-     * @param int              $limit    Max number of objects to fetch
-     * @param int              $start    Which record to start at
+     * @param int                                  $limit    Max number of objects to fetch
+     * @param int                                  $start    Which record to start at
      *
      * @return array
      */
@@ -222,7 +224,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             $sql .= ', ' . $this->identifierName;
         }
         $sql .= ' FROM ' . $this->table;
-        if (isset($criteria) && $criteria instanceof \CriteriaElement) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' != $criteria->getSort()) {
                 $sql .= ' ORDER BY ' . $criteria->getSort() . ' ' . $criteria->getOrder();
@@ -231,14 +233,11 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             $start = $criteria->getStart();
         }
         $result = $this->db->query($sql, $limit, $start);
-        if (!$result) {
-            return $ret;
-        }
-
-        $myts = \MyTextSanitizer::getInstance();
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
-            //identifiers should be textboxes, so sanitize them like that
-            $ret[$myrow[$this->keyName]] = empty($this->identifierName) ? 1 : $myts->htmlSpecialChars($myrow[$this->identifierName]);
+        if ($this->db->isResultSet($result)) {
+            while (false !== ($myrow = $this->db->fetchArray($result))) {
+                //identifiers should be textboxes, so sanitize them like that
+                $ret[$myrow[$this->keyName]] = empty($this->identifierName) ? 1 : \htmlspecialchars($myrow[$this->identifierName], \ENT_QUOTES | \ENT_HTML5);
+            }
         }
 
         return $ret;
@@ -247,7 +246,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     /**
      * count objects matching a condition.
      *
-     * @param \CriteriaCompo|\CriteriaElement $criteria {@link \CriteriaCompo|\CriteriaElement} to match
+     * @param \CriteriaElement|null $criteria {@link \CriteriaCompo|\CriteriaElement} to match
      *
      * @return int|array count of objects
      */
@@ -255,12 +254,14 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     {
         $field   = '';
         $groupby = false;
-        if (isset($criteria) && $criteria !== null && '' != $criteria->groupby) {
-            $groupby = true;
-            $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
+        if (\is_object($criteria)) {
+            if ('' != $criteria->groupby) {
+                $groupby = true;
+                $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
+            }
         }
         $sql = 'SELECT ' . $field . 'COUNT(*) FROM ' . $this->table;
-        if (isset($criteria) && $criteria instanceof \CriteriaCompo) {
+        if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' != $criteria->groupby) {
                 $sql .= $criteria->getGroupby();
@@ -271,12 +272,13 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             return 0;
         }
         if (false === $groupby) {
-            [$count] = $this->db->fetchRow($result);
+            [$count] = $this->db->fetchRow($result) ?: [null];
 
             return $count;
         }
         $ret = [];
-        while (list($id, $count) = $this->db->fetchRow($result)) {
+        while (is_array($fetched = $this->db->fetchRow($result))) {
+            [$id, $count] = $fetched;
             $ret[$id] = $count;
         }
 
@@ -292,6 +294,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      * @return bool FALSE if failed.
      */
     public function deleteById($id, $force = false) //delete(\XoopsObject $object, $force = false)
+    : bool
     {
         if (\is_array($this->keyName)) {
             $clause = [];
@@ -352,8 +355,10 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             }
         }
         if ($obj->isNew()) {
-            if (!\is_array($this->keyName) && $cleanvars[$this->keyName] < 1) {
-                $cleanvars[$this->keyName] = $this->db->genId($this->table . '_' . $this->keyName . '_seq');
+            if (!\is_array($this->keyName)) {
+                if ($cleanvars[$this->keyName] < 1) {
+                    $cleanvars[$this->keyName] = $this->db->genId($this->table . '_' . $this->keyName . '_seq');
+                }
             }
             $sql = 'INSERT INTO ' . $this->table . ' (' . \implode(',', \array_keys($cleanvars)) . ') VALUES (' . \implode(',', $cleanvars) . ')';
         } else {
@@ -361,7 +366,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             foreach ($cleanvars as $key => $value) {
                 if ((!\is_array($this->keyName) && $key == $this->keyName)
                     || (\is_array($this->keyName)
-                        && \in_array($key, $this->keyName))) {
+                        && \in_array($key, $this->keyName, true))) {
                     continue;
                 }
                 if (isset($notfirst)) {
@@ -372,11 +377,11 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             }
             if (\is_array($this->keyName)) {
                 $whereclause = '';
-                for ($i = 0, $iMax = \count($this->keyName); $i < $iMax; ++$i) {
+                foreach ($this->keyName as $i => $iValue) {
                     if ($i > 0) {
                         $whereclause .= ' AND ';
                     }
-                    $whereclause .= $this->keyName[$i] . ' = ' . $obj->getVar($this->keyName[$i]);
+                    $whereclause .= $iValue . ' = ' . $obj->getVar($iValue);
                 }
             } else {
                 $whereclause = $this->keyName . ' = ' . $obj->getVar($this->keyName);
@@ -401,10 +406,10 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     /**
      * Change a value for objects with a certain criteria.
      *
-     * @param string           $fieldname  Name of the field
-     * @param string|array     $fieldvalue Value to write
-     * @param \CriteriaElement $criteria   {@link CriteriaElement}
-     * @param bool             $force
+     * @param string                $fieldname  Name of the field
+     * @param string|array          $fieldvalue Value to write
+     * @param \CriteriaElement|null $criteria   {@link CriteriaElement}
+     * @param bool                  $force
      *
      * @return bool
      */
@@ -419,7 +424,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             $setClause .= $this->db->quoteString($fieldvalue);
         }
         $sql = 'UPDATE ' . $this->table . ' SET ' . $setClause;
-        if (isset($criteria) && $criteria !== null) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
         }
         if (false !== $force) {
@@ -442,10 +447,10 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return bool
      */
-    public function updateFieldValue($fieldname, $fieldvalue, $criteria = null, $force = true)
+    public function updateFieldValue($fieldname, $fieldvalue, $criteria = null, $force = true): bool
     {
         $sql = 'UPDATE ' . $this->table . ' SET ' . $fieldname . ' = ' . $fieldvalue;
-        if (isset($criteria) && $criteria instanceof \CriteriaElement) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
         }
         if (false !== $force) {
@@ -463,15 +468,15 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     /**
      * delete all objects meeting the conditions.
      *
-     * @param \CriteriaCompo|\CriteriaElement $criteria       {@link \CriteriaCompo|\CriteriaElement}
+     * @param \CriteriaElement|null $criteria  {@link \CriteriaCompo|\CriteriaElement}
      *                                         with conditions to meet
-     * @param bool             $force
-     * @param bool             $asObject
+     * @param bool                  $force
+     * @param bool                  $asObject
      * @return bool
      */
     public function deleteAll(?\CriteriaElement $criteria = null, $force = true, $asObject = false)
     {
-        if (isset($criteria) && $criteria !== null) {
+         if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql = 'DELETE FROM ' . $this->table;
             $sql .= ' ' . $criteria->renderWhere();
             if (!$this->db->query($sql)) {
@@ -515,7 +520,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return array
      */
-    public function objectToArray($objects, $externalKeys = [], $format = 's')
+    public function objectToArray($objects, $externalKeys = [], $format = 's'): array
     {
         static $cache;
         if (!\is_array($externalKeys)) {
@@ -584,7 +589,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return array
      */
-    public function objectToArrayWithoutExternalKey($object, $format = 's')
+    public function objectToArrayWithoutExternalKey($object, $format = 's'): array
     {
         $ret = [];
         if (!empty($object)) {
@@ -604,7 +609,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return bool
      */
-    public function updateCounter($fieldname, $criteria, $op = '+')
+    public function updateCounter($fieldname, $criteria, $op = '+'): bool
     {
         $sql    = 'UPDATE ' . $this->table . ' SET ' . $fieldname . ' = ' . $fieldname . $op . '1';
         $sql    .= ' ' . $criteria->renderWhere();
@@ -617,8 +622,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     }
 
     /**
-     * @param \CriteriaCompo $criteria
-     * @param string           $sum
+     * @param string $sum
      *
      * @return array|string
      */
@@ -626,12 +630,14 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     {
         $field   = '';
         $groupby = false;
-        if (isset($criteria) && $criteria !== null && '' != $criteria->groupby) {
-            $groupby = true;
-            $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
+        if (\is_object($criteria)) {
+            if ('' != $criteria->groupby) {
+                $groupby = true;
+                $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
+            }
         }
         $sql = 'SELECT ' . $field . "SUM($sum) FROM " . $this->table;
-        if (isset($criteria) && $criteria !== null) {
+        if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' != $criteria->groupby) {
                 $sql .= $criteria->getGroupby();
@@ -642,12 +648,13 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             return 0;
         }
         if (false === $groupby) {
-            [$sum] = $this->db->fetchRow($result);
+            [$sum] = $this->db->fetchRow($result) ?: [null];
 
             return $sum;
         }
         $ret = [];
-        while (list($id, $sum) = $this->db->fetchRow($result)) {
+        while (is_array($fetched = $this->db->fetchRow($result))) {
+            [$id, $sum] = $fetched;
             $ret[$id] = $sum;
         }
 
@@ -655,8 +662,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     }
 
     /**
-     * @param \CriteriaCompo $criteria
-     * @param string           $max
+     * @param string $max
      *
      * @return array|string
      */
@@ -664,12 +670,14 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     {
         $field   = '';
         $groupby = false;
-        if (isset($criteria) && $criteria !== null && '' != $criteria->groupby) {
-            $groupby = true;
-            $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
+        if (\is_object($criteria)) {
+            if ('' != $criteria->groupby) {
+                $groupby = true;
+                $field   = $criteria->groupby . ', '; //Not entirely secure unless you KNOW that no criteria's groupby clause is going to be mis-used
+            }
         }
         $sql = 'SELECT ' . $field . "MAX($max) FROM " . $this->table;
-        if (isset($criteria) && $criteria !== null) {
+        if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' != $criteria->groupby) {
                 $sql .= $criteria->getGroupby();
@@ -680,12 +688,13 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
             return 0;
         }
         if (false === $groupby) {
-            [$max] = $this->db->fetchRow($result);
+            [$max] = $this->db->fetchRow($result) ?: [null];
 
             return $max;
         }
         $ret = [];
-        while (list($id, $max) = $this->db->fetchRow($result)) {
+        while (is_array($fetched = $this->db->fetchRow($result))) {
+            [$id, $max] = $fetched;
             $ret[$id] = $max;
         }
 
@@ -693,24 +702,23 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
     }
 
     /**
-     * @param null|\CriteriaCompo   $criteria
      * @param string $avg
      *
      * @return int
      */
-    public function getAvg(?\CriteriaCompo $criteria = null, $avg = '*')
+    public function getAvg(?\CriteriaCompo $criteria = null, $avg = '*'): int
     {
         $field = '';
 
         $sql = 'SELECT ' . $field . "AVG($avg) FROM " . $this->table;
-        if (isset($criteria) && $criteria !== null) {
+        if (\is_object($criteria) && $criteria instanceof \CriteriaElement) {
             $sql .= ' ' . $criteria->renderWhere();
         }
         $result = $this->db->query($sql);
         if (!$result) {
             return 0;
         }
-        [$sum] = $this->db->fetchRow($result);
+        [$sum] = $this->db->fetchRow($result) ?: [null];
 
         return $sum;
     }

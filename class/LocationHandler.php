@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,13 +15,11 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
 //Kraven 30
-
 
 require_once XOOPS_ROOT_PATH . '/kernel/object.php';
 
@@ -30,9 +28,6 @@ require_once XOOPS_ROOT_PATH . '/kernel/object.php';
  */
 class LocationHandler extends ExtcalPersistableObjectHandler
 {
-    /**
-     * @param \XoopsDatabase|null $db
-     */
     public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
@@ -58,14 +53,14 @@ class LocationHandler extends ExtcalPersistableObjectHandler
             $this->addCatPermCriteria($criteriaCompo, $user);
         }
         $ret = $this->getObjects($criteriaCompo);
+
         return $ret[0] ?? false;
     }
 
     /**
-     * @param \CriteriaElement $criteria
-     * @param null             $fields
-     * @param bool             $asObject
-     * @param bool             $id_as_key
+     * @param null $fields
+     * @param bool $asObject
+     * @param bool $id_as_key
      *
      * @return array
      */
@@ -73,7 +68,8 @@ class LocationHandler extends ExtcalPersistableObjectHandler
         ?\CriteriaElement $criteria = null,
         $fields = null,
         $asObject = true,
-        $id_as_key = true) //getAll($criteria = null, $asObject = false)
+        $id_as_key = true
+    ) //getAll($criteria = null, $asObject = false)
     {
         $rst = $this->getObjects($criteria, $asObject);
         if ($asObject) {

@@ -1,75 +1,98 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
- /**
- * Class Perm.
+/**
+ * Who may do what in which category. Administrators of the module may do everything everywhere.
  */
 class Perm
 {
-    /**
-     * @return Perm
-     */
-    public static function getHandler()
+    /** right => number of the default for new categories (extcal_perm_mask) */
+    public const RIGHTS = ['extcal_cat_view' => 1, 'extcal_cat_submit' => 2, 'extcal_cat_autoapprove' => 4, 'extcal_cat_edit' => 8];
+
+    /** @var array<string, array<int, int[]>> */
+    private array $allowed = [];
+
+    public static function getHandler(): self
     {
         static $permHandler;
-        if (!isset($permHandler)) {
-            $permHandler = new self();
-        }
 
-        return $permHandler;
+        return $permHandler ??= new self();
     }
 
     /**
-     * @param $user
+     * @param \XoopsUser|string|null $user
      *
-     * @return string
+     * @return int[]|int
      */
     public function getUserGroup($user)
     {
-        if ($user instanceof \XoopsUser) {
-            return $user->getGroups();
-        }
-
-        return XOOPS_GROUP_ANONYMOUS;
+        return $user instanceof \XoopsUser ? $user->getGroups() : \XOOPS_GROUP_ANONYMOUS;
     }
 
     /**
-     * @param           $user
-     * @param           $perm
+     * The categories where the user has the right.
      *
-     * @return bool
+     * @param \XoopsUser|string|null $user
+     *
+     * @return int[]
      */
-    public function getAuthorizedCat($user, $perm)
+    public function getAuthorizedCat($user, string $perm): array
     {
-        static $authorizedCat;
-        $userId = $user ? $user->getVar('uid') : 0;
-        if (!isset($authorizedCat[$perm][$userId])) {
-            /** @var \XoopsGroupPermHandler $grouppermHandler */
-            $groupPermHandler = \xoops_getHandler('groupperm');
-            /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler = \xoops_getHandler('module');
-            $module        = $moduleHandler->getByDirname('extcal');
+        $userId = $user instanceof \XoopsUser ? (int)$user->getVar('uid') : 0;
+        if (!isset($this->allowed[$perm][$userId])) {
+            $module = \xoops_getHandler('module')->getByDirname('extcal');
             if (!$module) {
-                return false;
+                return [];
             }
-            $authorizedCat[$perm][$userId] = $groupPermHandler->getItemIds($perm, $this->getUserGroup($user), $module->getVar('mid'));
+            $mid = (int)$module->getVar('mid');
+            $ids = $user instanceof \XoopsUser && $user->isAdmin($mid)
+                ? $this->allCategories()
+                : \xoops_getHandler('groupperm')->getItemIds($perm, $this->getUserGroup($user), $mid);
+
+            $ids = \array_map('intval', $ids);
+            if ('extcal_cat_view' !== $perm) {
+                // nobody can work in a category that is hidden
+                $ids = \array_intersect($ids, $this->getAuthorizedCat($user, 'extcal_cat_view'));
+            }
+            $this->allowed[$perm][$userId] = \array_values($ids);
         }
 
-        return $authorizedCat[$perm][$userId];
+        return $this->allowed[$perm][$userId];
     }
 
     /**
-     * @param $user
-     * @param $perm
-     * @param $catId
-     *
-     * @return bool
+     * @param \XoopsUser|string|null $user
      */
-    public function isAllowed($user, $perm, $catId)
+    public function isAllowed($user, string $perm, $catId): bool
     {
-        $autorizedCat = $this->getAuthorizedCat($user, $perm);
+        return \in_array((int)$catId, $this->getAuthorizedCat($user, $perm), true);
+    }
 
-        return \in_array($catId, $autorizedCat);
+    /**
+     * The groups whose members are administrators of the module. Their rights need no setting.
+     *
+     * @return int[]
+     */
+    public function adminGroups(int $moduleId): array
+    {
+        $groups = \array_map('intval', \xoops_getHandler('groupperm')->getGroupIds('module_admin', $moduleId, 1));
+
+        return \array_values(\array_unique([(int)\XOOPS_GROUP_ADMIN, ...$groups]));
+    }
+
+    /**
+     * @return int[]
+     */
+    private function allCategories(): array
+    {
+        $db     = $GLOBALS['xoopsDB'];
+        $result = $db->query('SELECT cat_id FROM ' . $db->prefix('extcal_cat'));
+        $ids    = [];
+        while ($db->isResultSet($result) && ($row = $db->fetchRow($result))) {
+            $ids[] = (int)$row[0];
+        }
+
+        return $ids;
     }
 }

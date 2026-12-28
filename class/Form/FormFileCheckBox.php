@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal\Form;
 
@@ -15,7 +15,6 @@ namespace XoopsModules\Extcal\Form;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
@@ -26,8 +25,8 @@ namespace XoopsModules\Extcal\Form;
 class FormFileCheckBox extends \XoopsFormCheckBox
 {
     /**
-     * @param      $caption
-     * @param      $name
+     * @param                   $caption
+     * @param                   $name
      * @param null|string|array $value
      */
     public function __construct($caption, $name, $value = null)

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,15 +12,14 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
 use XoopsModules\Extcal\{
+    Common,
     Helper,
-    Utility,
-    Common
+    Utility
 };
 
 /**
@@ -31,7 +30,7 @@ use XoopsModules\Extcal\{
  */
 function xoops_module_pre_install_extcal(\XoopsModule $module)
 {
-    include __DIR__ . '/common.php';
+    require __DIR__ . '/common.php';
 
     /** @var Utility $utility */
     $utility = new Utility();
@@ -44,8 +43,8 @@ function xoops_module_pre_install_extcal(\XoopsModule $module)
     if ($xoopsSuccess && $phpSuccess) {
         $moduleTables = &$module->getInfo('tables');
         foreach ($moduleTables as $table) {
-        $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
-    }
+            $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
+        }
     }
 
     return $xoopsSuccess && $phpSuccess;
@@ -53,17 +52,15 @@ function xoops_module_pre_install_extcal(\XoopsModule $module)
 
 /**
  * Performs tasks required during installation of the module
- * @param \XoopsModule $xoopsModule
  * @return bool true if installation successful, false if not
  */
 function xoops_module_install_extcal(\XoopsModule $xoopsModule)
 {
-    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+    require_once \dirname(__DIR__) . '/preloads/autoloader.php';
 
-    $moduleDirName = basename(dirname(__DIR__));
+    $moduleDirName = \basename(\dirname(__DIR__));
 
-    /** @var Helper $helper */
-    /** @var Utility $utility */
+    /** @var Helper $helper */ /** @var Utility $utility */
     /** @var Common\Configurator $configurator */
     $helper       = Helper::getInstance();
     $utility      = new Utility();
@@ -104,7 +101,7 @@ function xoops_module_install_extcal(\XoopsModule $xoopsModule)
 
     //  ---  COPY blank.png FILES ---------------
     if (count($configurator->copyBlankFiles) > 0) {
-        $file = dirname(__DIR__) . '/assets/images/blank.png';
+        $file = \dirname(__DIR__) . '/assets/images/blank.png';
         foreach (array_keys($configurator->copyBlankFiles) as $i) {
             $dest = $configurator->copyBlankFiles[$i] . '/blank.png';
             $utility::copyFile($file, $dest);

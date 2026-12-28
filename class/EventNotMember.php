@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,12 +15,9 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
-
-
 
 // require_once __DIR__ . '/ExtcalPersistableObjectHandler.php';
 
@@ -29,6 +26,10 @@ namespace XoopsModules\Extcal;
  */
 class EventNotMember extends \XoopsObject
 {
+    private $eventnotmember_id;
+    private $event_id;
+    private $uid;
+
     /**
      * EventNotMember constructor.
      */

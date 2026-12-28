@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,7 +15,6 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
@@ -26,7 +25,6 @@ use XoopsModules\Extcal\{
     Time
 };
 
-
 /**
  * Class CategoryHandler.
  */
@@ -34,9 +32,6 @@ class CategoryHandler extends ExtcalPersistableObjectHandler
 {
     public $extcalPerm;
 
-    /**
-     * @param \XoopsDatabase|null $db
-     */
     public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
@@ -63,7 +58,7 @@ class CategoryHandler extends ExtcalPersistableObjectHandler
         // Retriving permission mask
         /** @var \XoopsGroupPermHandler $grouppermHandler */
         $grouppermHandler = \xoops_getHandler('groupperm');
-        $moduleId               = $GLOBALS['xoopsModule']->getVar('mid');
+        $moduleId         = $GLOBALS['xoopsModule']->getVar('mid');
 
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria('gperm_name', 'extcal_perm_mask'));
@@ -111,7 +106,7 @@ class CategoryHandler extends ExtcalPersistableObjectHandler
     /**
      * @param $catId
      */
-    public function deleteCategory($catId)
+    public function deleteCategory($catId): void
     {
         /* TODO :
            - Delete all events in this category
@@ -135,6 +130,7 @@ class CategoryHandler extends ExtcalPersistableObjectHandler
             $this->addCatPermCriteria($criteriaCompo, $GLOBALS['xoopsUser']);
         }
         $ret = $this->getObjects($criteriaCompo);
+
         return $ret[0] ?? false;
     }
 
@@ -178,16 +174,12 @@ class CategoryHandler extends ExtcalPersistableObjectHandler
     }
 
     /**
-     * @param \CriteriaCompo   $criteria
      * @param                    $user
      * @param string             $perm
      */
-    public function addCatPermCriteria(\CriteriaCompo $criteria, $user, $perm = 'extcal_cat_view')
+    public function addCatPermCriteria(\CriteriaCompo $criteria, $user, $perm = 'extcal_cat_view'): void
     {
         $authorizedAccessCats = $this->extcalPerm->getAuthorizedCat($user, $perm);
-        if ('extcal_cat_view' !== $perm) {
-            $authorizedAccessCats = \array_values(\array_intersect($authorizedAccessCats, $this->extcalPerm->getAuthorizedCat($user, 'extcal_cat_view')));
-        }
         $count                = \count($authorizedAccessCats);
         if ($count > 0) {
             $in = '(' . $authorizedAccessCats[0];

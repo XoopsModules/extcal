@@ -1,5 +1,5 @@
 ![alt XOOPS CMS](https://xoops.org/images/logoXoops4GithubRepository.png)
-## extCal module for [XOOPS CMS 2.5.11+](https://xoops.org)
+## extCal module for [XOOPS CMS 2.8+](https://xoops.org)
 [![XOOPS CMS Module](https://img.shields.io/badge/XOOPS%20CMS-Module-blue.svg)](https://xoops.org)
 [![Software License](https://img.shields.io/badge/license-GPL-brightgreen.svg?style=flat)](https://www.gnu.org/licenses/gpl-2.0.html)
  
@@ -17,7 +17,7 @@
 | Branch | extCal | XOOPS | PHP |
 |---|---|---|---|
 | [25x](https://github.com/XoopsModules/extcal/tree/25x) | 2.41.x, maintenance only | 2.5.11 and 2.7.x | 7.1 or later |
-| [27x](https://github.com/XoopsModules/extcal/tree/27x) | 3.0, in development | see the README there | 8.2 or later |
+| [27x](https://github.com/XoopsModules/extcal/tree/27x) | 3.0, in development (Alpha), not for live sites | 2.8.0; 2.7 is planned | 8.2 or later |
 
 [![Tutorial Available](https://xoops.org/images/tutorial-available-blue.svg)](https://xoops.gitbook.io/xoops-extcal-module/) Tutorial: see [here](https://xoops.gitbook.io/xoops-extcal-module/).
 To contribute to the Tutorial, [fork it on GitHub](https://github.com/XoopsDocs/extcal-tutorial)

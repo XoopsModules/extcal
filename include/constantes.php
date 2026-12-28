@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,15 +12,13 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  *
  * L'utilisation de ce formulaire d'adminitration suppose
  * que la classe correspondante de la table a été générées avec classGenerator
  **/
-
-require dirname(dirname(dirname(__DIR__))) . '/mainfile.php';
+require \dirname(__DIR__, 3) . '/mainfile.php';
 
 //modif JJD
 define('_EXTCAL_MODULE', 'extcal');
@@ -39,51 +37,8 @@ define('_EXTCAL_CLN_MEMBER', 'Eventmember');
 define('_EXTCAL_CLN_NOT_MEMBER', 'EventNotMember');
 define('_EXTCAL_CLN_LOCATION', 'Location');
 
-//-------------------------------------------------------------------
-define('_EXTCAL_PEAR_ROOT_DEFAULT', __DIR__ . '/../class/pear');
-//define('_EXTCAL_PEAR_ROOT', 'F:/wamp/www/xfr254b/xoops_lib/Frameworks/pear' );
-
-$pear_path = _EXTCAL_PEAR_ROOT_DEFAULT;
-//global $xoopsModule, $xoopsModuleConfig;
-
-//$name = '';
-//if (is_object($xoopsModule)) {
-//    $name = $helper->getModule()->getVar('name');
-//}
-//
-///** @var \XoopsModuleHandler $moduleHandler */
-//$moduleHandler = xoops_getHandler('module');
-//$module        = $moduleHandler->getByDirname('extcal');
-
-///** @var \XoopsModules\Extcal\Config $extcalConfig */
-//if ('extcal' === $name || is_object($module)) {
-//    if (is_object($xoopsModuleConfig)) {
-//        $extcalConfig = $xoopsModuleConfig;
-//    } else {
-//        /** @var \XoopsConfigHandler $configHandler */
-//        $configHandler = xoops_getHandler('config');
-//        $extcalConfig  = $configHandler->getConfigList($module->getVar('mid'));
-//    }
-//}
-
-//////////////////////////////////
-
-//$newPP = trim($helper->getConfig('pear_path'));
-//if (substr($newPP, -1, 1) == '/') {
-//    $newPP = substr($newPP, 0, -1);
-//}
-//if ($newPP <> '' && is_dir($newPP)) {
-//    $pear_path = $newPP;
-//}
-define('_EXTCAL_PEAR_ROOT', $pear_path);
-
-define('_EXTCAL_PEAR_CALENDAR_ROOT', _EXTCAL_PEAR_ROOT . '/Calendar');
-define('CALENDAR_ROOT', _EXTCAL_PEAR_CALENDAR_ROOT . '/');
-
-//-------------------------------------------------------------------
 define('_EXTCAL_SHOW_NO_PICTURE', false);
 
-define('_EXTCAL_PATH_HORLOGES', '/modules/extcal/assets/images/horloges/');
 define('_EXTCAL_PATH_ICONS16', XOOPS_URL . '/Frameworks/moduleclasses/icons/16/');
 define('_EXTCAL_PATH_ICONS32', XOOPS_URL . '/Frameworks/moduleclasses/icons/32/');
 define('_EXTCAL_PATH_FO', XOOPS_URL . '/modules/extcal/');
@@ -115,7 +70,7 @@ define(
 define('_EXTCAL_PREFIX_VIEW', 'view_');
 define('_EXTCAL_SUFFIX_VIEW', '.php');
 
-define('_EXTCAL_FILE_CALMONTH', _EXTCAL_PREFIX_VIEW . _EXTCAL_NAV_CALMONTH . _EXTCAL_SUFFIX_VIEW);
+define('_EXTCAL_FILE_CALMONTH', 'calendar.php');
 define('_EXTCAL_FILE_CALWEEK', _EXTCAL_PREFIX_VIEW . _EXTCAL_NAV_CALWEEK . _EXTCAL_SUFFIX_VIEW);
 define('_EXTCAL_FILE_YEAR', _EXTCAL_PREFIX_VIEW . _EXTCAL_NAV_YEAR . _EXTCAL_SUFFIX_VIEW);
 define('_EXTCAL_FILE_MONTH', _EXTCAL_PREFIX_VIEW . _EXTCAL_NAV_MONTH . _EXTCAL_SUFFIX_VIEW);
@@ -161,11 +116,10 @@ define('_EXTCAL_TS_WEEK', 604800);
 //---------------------------------------------------
 define('_EXTCAL_TS_YEARLY', 32140800);
 
-define('_EXTCAL_MOTIF_DATE', "#(19|20)\d{2}-(0?[1-9]|1[0-2])-(?x)(0?[1-9]|[12][0-9]|3[01])#");
+define('_EXTCAL_MOTIF_DATE', '#(19|20)\d{2}-(0?[1-9]|1[0-2])-(?x)(0?[1-9]|[12][0-9]|3[01])#');
 
 define('_EXTCAL_INFOBULLE_RGB_MIN', 220);
 define('_EXTCAL_INFOBULLE_RGB_MAX', 250);
 
 //2.37
 define('_EXTCAL_EVENTS_UPCOMING', 7);
-

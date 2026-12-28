@@ -1,4 +1,5 @@
-<?php
+<?php declare(strict_types=1);
+
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,104 +11,45 @@
  */
 
 /**
- * @copyright    {@link https://xoops.org/ XOOPS Project}
- * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
- * @since
- * @author       XOOPS Development Team,
+ * A place and what happens there
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  */
 
 use Xmf\Request;
-use XoopsModules\Extcal\{
-    Helper,
-    LocationHandler
-};
+use XoopsModules\Extcal\{Agenda, Helper};
 
 require_once __DIR__ . '/include/constantes.php';
-$GLOBALS['xoopsOption']['template_main'] = 'extcal_location.tpl';
+$GLOBALS['xoopsOption']['template_main'] = 'extcal_place.tpl';
 require_once __DIR__ . '/header.php';
 
-global $xoopsTpl;
-
-$helper = Helper::getInstance();
-$locationHandler = $helper->getHandler(_EXTCAL_CLN_LOCATION);
-//require_once XOOPS_ROOT_PATH.'/header.php';
-
-$location_id = Request::getInt('location_id', 0, 'REQUEST');
-
-global $xoopsUser, $xoopsModuleConfig, $xoopsModule, $xoopsDB;
-
-//On regarde si le lien existe
-$criteria = new \CriteriaCompo();
-$criteria->add(new \Criteria('id', $location_id, '='));
-$location_exist = $locationHandler->getCount($criteria);
-
-if (0 == $location_exist) {
-    redirect_header(XOOPS_URL . '/modules/extcal/index.php', 3, _NOPERM);
+$helper  = Helper::getInstance();
+$placeId = Request::getInt('location_id', 0, 'GET');
+$place   = $placeId > 0 ? $locationHandler->get($placeId) : null;
+if (!$place || $place->isNew()) {
+    redirect_header('calendar.php', 3, _NOPERM);
 }
-
-$view_location = $locationHandler->getLocation($location_id, true);
-$location      = $locationHandler->objectToArray($view_location);
-
-$isAdmin = false;
-if (isset($xoopsUser) && $xoopsUser->isAdmin($helper->getModule()->getVar('mid'))) {
-    $isAdmin = true;
+$agenda = new Agenda($helper);
+$user   = $agenda->user();
+$ids    = [];
+foreach ($eventHandler->getObjects(new \Criteria('event_location', $placeId)) as $event) {
+    $ids[] = (int)$event->getVar('event_id');
 }
-
-/* todo a deplacer dans le template JJD */
-$uid = $xoopsUser ? $xoopsUser->getVar('uid') : 0;
-global $xoopsModule;
-$pathIcon16 = \Xmf\Module\Admin::iconUrl('', 16);
-
-$edit_delete = '';
-if (is_object($xoopsUser) && $isAdmin) {
-    $edit_delete = '<a href="'
-                   . XOOPS_URL
-                   . '/modules/extcal/admin/location.php?op=edit_location&location_id='
-                   . $location_id
-                   . '"><img src="'
-                   . $pathIcon16
-                   . '/edit.png" width="16px" height="16px" border="0" title="'
-                   . _MD_EXTCAL_LOCATION_EDIT
-                   . '"></a><a href="'
-                   . XOOPS_URL
-                   . '/modules/extcal/admin/location.php?op=delete_location&location_id='
-                   . $location_id
-                   . '"><img src="'
-                   . $pathIcon16
-                   . '/delete.png" width="16px" height="16px" border="0" title="'
-                   . _MD_EXTCAL_LOCATION_DELETE
-                   . '"></a>';
-}
-$xoopsTpl->assign('edit_delete', $edit_delete);
-
-$xoopsTpl->assign('location', $location);
-
-$date = mktime(0, 0, 0, date('m'), date('d'), date('y'));
-
-$allowedCats = array_map('intval', $permHandler->getAuthorizedCat($xoopsUser, 'extcal_cat_view'));
-$requete     = $xoopsDB->query(
-    'SELECT event_id, event_title, event_desc, event_picture1, event_start FROM ' . $xoopsDB->prefix('extcal_event') . ' WHERE event_approved = 1 AND event_location = ' . $location_id . ' AND event_start >= ' . $date
-    . ' AND cat_id IN (' . (implode(',', $allowedCats) ?: '0') . ')'
-);
-while (false !== ($donnees = $xoopsDB->fetchArray($requete))) {
-    if (mb_strlen($donnees['event_desc']) <= 210) {
-        $event_desc = $donnees['event_desc'];
-    } else {
-        $event_desc = mb_substr($donnees['event_desc'], 0, 210) . '...';
+$events = [];
+foreach ($ids ? $agenda->between(time(), strtotime('+1 year')) : [] as $event) {
+    if (in_array($event['id'], $ids, true) && count($events) < 20) {
+        $events[] = [
+            'title' => htmlspecialchars($event['title'], ENT_QUOTES),
+            'url'   => htmlspecialchars($event['url'], ENT_QUOTES),
+            'date'  => $timeHandler->getFormatedDate($helper->getConfig('event_date_event'), $event['start']),
+            'color' => $event['color'],
+        ];
     }
-    $xoopsTpl->append(
-        'events',
-        [
-            'event_picture1' => $donnees['event_picture1'],
-            'event_id'       => $donnees['event_id'],
-            'event_title'    => htmlspecialchars($donnees['event_title'], ENT_QUOTES),
-            'event_desc'     => htmlspecialchars($event_desc, ENT_QUOTES),
-            'event_start'    => date('Y-m-d', $donnees['event_start']),
-        ]
-    );
 }
-/** @var xos_opal_Theme $xoTheme */
-$xoTheme->addScript('browse.php?modules/extcal/assets/js/highslide.js');
-$xoTheme->addStylesheet('browse.php?modules/extcal/assets/js/highslide.css');
+$xoopsTpl->assign('place', $locationHandler->objectToArray($place));
+$xoopsTpl->assign('events', $events);
+$xoopsTpl->assign('mayEdit', $user && $user->isAdmin($helper->getModule()->getVar('mid')));
+$xoopsTpl->assign('xoops_pagetitle', $place->getVar('nom'));
+$xoTheme->addStylesheet('modules/extcal/assets/css/extcal.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';

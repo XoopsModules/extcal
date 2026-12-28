@@ -3,3 +3,10 @@
 \#*
 *.bak
 .idea/
+
+# private notes and results of tools
+00/
+01/
+02/
+phpunitgen.txt
+phpstan_analysis.txt

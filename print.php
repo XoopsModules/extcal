@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,15 +12,15 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
+use Xmf\Request;
 use XoopsModules\Extcal\{
+    EventHandler,
     Helper,
-    LocationHandler,
-    EventHandler
+    LocationHandler
 };
 
 require_once __DIR__ . '/header.php';
@@ -33,20 +33,22 @@ require_once XOOPS_ROOT_PATH . '/language/' . $xoopsConfig['language'] . '/calen
 /** @var Helper $helper */
 $helper = Helper::getInstance();
 
-$eventId = \Xmf\Request::getInt('event', 0, 'GET');
+$eventId = Request::getInt('event', 0, 'GET');
 
 $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
-$eventObj     = $eventHandler->getEvent($eventId);
-if (!$eventObj) {
-    redirect_header('index.php', 3, _NOPERM);
+$object       = $eventHandler->getEvent($eventId);
+if (!$object) {
+    redirect_header('calendar.php', 3, _NOPERM);
 }
-$event = $eventHandler->objectToArray($eventObj, ['cat_id']);
+$event = $eventHandler->objectToArray($object, ['cat_id']);
+$eventHandler->serverTimeToUserTime($event);
 
 //adding location
 /** @var LocationHandler $locationHandler */
 $locationHandler = Helper::getInstance()->getHandler('Location');
 if ($event['event_location'] > 0) {
-    $location = $locationHandler->objectToArray($locationHandler->getLocation($event['event_location'], true));
+    $place    = $locationHandler->getLocation($event['event_location'], true);
+    $location = $place ? $locationHandler->objectToArray($place) : null;
 }
 
 // Adding formated date for start and end event
@@ -106,7 +108,7 @@ if ('' != $event['event_contact']) {
 }
 
 //show location
-if ($event['event_location'] = 0) {
+if (!empty($location)) {
     echo '<tr>' . "\n";
 
     //    echo($location['nom']);
@@ -119,7 +121,7 @@ if ($event['event_location'] = 0) {
         echo '<span style="font-weight:normal;"> (' . $location['categorie'] . ') <br>' . "\n";
     }
     if ('' != $location['logo']) {
-        echo '<img align=right style="border:1px solid #FFFFFF;margin-right:6px" src=' . XOOPS_URL . '/uploads/extcal/location/' . $location['logo'] . ' height="75px">' . '' . "\n";
+        echo '<img align=right style="border:1px solid #FFFFFF;margin-right:6px" src=' . XOOPS_URL . '/uploads/extcal/location/' . $location['logo'] . ' height="75px">' . "\n";
     }
 
     echo '<span style="font-weight:normal;">' . $location['nom'] . '<br>' . "\n";
@@ -166,12 +168,12 @@ if (('' != $event['event_picture1']) || ('' != $event['event_picture2'])) {
     echo '<tr>' . "\n";
     if ('' != $event['event_picture1']) {
         echo '<td style="border:1px solid #000000;">' . "\n";
-        echo '<img align=left style="border:1px solid #FFFFFF;margin-right:6px" src=' . XOOPS_URL . '/uploads/extcal/' . $event['event_picture1'] . ' height="100px">' . '' . "\n";
+        echo '<img align=left style="border:1px solid #FFFFFF;margin-right:6px" src=' . XOOPS_URL . '/uploads/extcal/' . $event['event_picture1'] . ' height="100px">' . "\n";
         echo '</td>' . "\n";
     }
     if ('' != $event['event_picture2']) {
         echo '<td style="border:1px solid #000000;">' . "\n";
-        echo '<img align=left style="border:1px solid #FFFFFF;margin-right:6px" src=' . XOOPS_URL . '/uploads/extcal/' . $event['event_picture2'] . ' height="100px">' . '' . "\n";
+        echo '<img align=left style="border:1px solid #FFFFFF;margin-right:6px" src=' . XOOPS_URL . '/uploads/extcal/' . $event['event_picture2'] . ' height="100px">' . "\n";
         echo '</td>' . "\n";
     }
     echo '</tr>' . "\n";

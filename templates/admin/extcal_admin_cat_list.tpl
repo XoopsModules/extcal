@@ -1,4 +1,4 @@
-<table class="width90 outer floatcenter0" summary="<{$smarty.const._MI_EXTCAL_MANAGER_CATS}>">
+<table class="width90 outer floatcenter0" summary="<{$smarty.const._AM_EXTCAL_MANAGER_CATS}>">
     <thead>
 
     <tr>
@@ -12,7 +12,7 @@
 
     <tbody>
 
-    <{foreach item=cat from=$cats}>
+    <{foreach item=cat from=$cats|default:null}>
 
         <{*<{if $i++ is odd by 1}>*}>
         <{*<{assign var='colour' value=even}>*}>
@@ -22,7 +22,7 @@
         <{*<tr class="<{$colour}>">*}>
         <tr class="<{cycle values = "even,odd"}>">
 
-            <td style='text-align:center'>
+            <td align='center'>
                 <{$cat.cat_id}>
             </td>
             <td>
@@ -33,7 +33,7 @@
                     <{$cat.cat_name}>
                 </a>
             </td>
-            <td style='text-align:center'>
+            <td align='center'>
                 <{$cat.cat_weight}>
             </td>
 

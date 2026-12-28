@@ -1,4 +1,5 @@
-<?php
+<?php declare(strict_types=1);
+
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,93 +11,32 @@
  */
 
 /**
- * @copyright    {@link https://xoops.org/ XOOPS Project}
- * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
- * @since
- * @author       XOOPS Development Team,
- */
-
-use XoopsModules\Extcal\{
-    Helper,
-    CategoryHandler,
-    EventHandler
-};
-
-
-require_once dirname(__DIR__) . '/include/constantes.php';
-
-/**
- * @param $options
+ * Block: the events that were entered last
  *
- * @return array|bool
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  */
-function bExtcalNewShow($options)
+
+use XoopsModules\Extcal\{Agenda, Helper};
+
+require_once \dirname(__DIR__) . '/preloads/autoloader.php';
+require_once \dirname(__DIR__) . '/include/constantes.php';
+require_once \dirname(__DIR__) . '/include/block_fnc.php';
+
+function bExtcalNewShow($options): array
 {
-    /** @var Helper $helper */
-    if (!class_exists(Helper::class)) {
-        return false;
+    $options = array_values((array)$options);
+    $now    = extcalBlockNow();
+    $events = [];
+    foreach ((new Agenda(Helper::getInstance()))->between($now, strtotime('+1 year', $now), extcalBlockCategories($options, 2)) as $event) {
+        $events[$event['id']] ??= $event; // of a repeated event only the next date
     }
+    krsort($events);
 
-    $helper = Helper::getInstance();
-    $helper->loadLanguage('main');
-
-    $eventHandler = $helper->getHandler(_EXTCAL_CLN_EVENT);
-
-    $nbEvent     = $options[0];
-    $titleLenght = $options[1];
-    array_shift($options);
-    array_shift($options);
-
-    // Checking if no cat is selected
-    if (isset($options[0]) && 0 == $options[0] && 1 == count($options)) {
-        $options = 0;
-    }
-
-    /** @var EventHandler $eventHandler */
-    $events = $eventHandler->objectToArray($eventHandler->getNewEvent(0, $nbEvent, $options));
-    $eventHandler->serverTimeToUserTimes($events);
-    $eventHandler->formatEventsDate($events, $helper->getConfig('event_date_month'));
-
-    return $events;
+    return extcalBlockRows($events, (int)($options[0] ?? 5), (int)($options[1] ?? 25));
 }
 
-/**
- * @param $options
- *
- * @return string
- */
-function bExtcalNewEdit($options)
+function bExtcalNewEdit($options): string
 {
-    global $xoopsUser;
-
-    $helper = Helper::getInstance();
-    $helper->loadLanguage('main');
-    $helper->loadLanguage('blocks');
-    /** @var CategoryHandler $categoryHandler */
-    $categoryHandler = $helper->getHandler(_EXTCAL_CLN_CAT);
-
-    $cats = $categoryHandler->getAllCat($xoopsUser, 'extcal_cat_view');
-
-    $form = _MB_EXTCAL_DISPLAY . "&nbsp;\n";
-    $form .= '<input name="options[0]" size="5" maxlength="255" value="' . $options[0] . '" type="text">&nbsp;' . _MB_EXTCAL_EVENT . '<br>';
-    $form .= _MB_EXTCAL_TITLE_LENGTH . ' : <input name="options[1]" size="5" maxlength="255" value="' . $options[1] . '" type="text"><br>';
-    array_shift($options);
-    array_shift($options);
-    $form .= _MB_EXTCAL_CAT_TO_USE . '<br><select name="options[]" multiple="multiple" size="5">';
-    if (false === array_search(0, $options, true)) {
-        $form .= '<option value="0">' . _MB_EXTCAL_ALL_CAT . '</option>';
-    } else {
-        $form .= '<option value="0" selected="selected">' . _MB_EXTCAL_ALL_CAT . '</option>';
-    }
-    foreach ($cats as $cat) {
-        if (false === array_search($cat->getVar('cat_id'), $options, true)) {
-            $form .= '<option value="' . $cat->getVar('cat_id') . '">' . $cat->getVar('cat_name') . '</option>';
-        } else {
-            $form .= '<option value="' . $cat->getVar('cat_id') . '" selected="selected">' . $cat->getVar('cat_name') . '</option>';
-        }
-    }
-    $form .= '</select>';
-
-    return $form;
+    return extcalBlockForm((array)$options, false);
 }

@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal\Form;
 
-use  XoopsModules\Extcal;
+use XoopsModules\Extcal;
 
 /**
  * Class FormRecurRules.

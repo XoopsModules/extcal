@@ -1,4 +1,5 @@
-<?php
+<?php declare(strict_types=1);
+
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,265 +11,97 @@
  */
 
 /**
- * @copyright    {@link https://xoops.org/ XOOPS Project}
- * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
- * @since
- * @author       XOOPS Development Team,
+ * One event
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  */
 
-use XoopsModules\Extcal\{
-    Helper,
-    EventHandler,
-    EventmemberHandler,
-    EventNotMemberHandler,
-    FileHandler,
-    LocationHandler,
-    Time,
-    Perm
-};
 use Xmf\Request;
+use XoopsModules\Extcal\{Agenda, Helper};
 
 require_once __DIR__ . '/include/constantes.php';
-$params = ['view' => _EXTCAL_NAV_NEW_EVENT, 'file' => _EXTCAL_FILE_NEW_EVENT];
-$GLOBALS['xoopsOption']['template_main'] = 'extcal_event.tpl';
+$GLOBALS['xoopsOption']['template_main'] = 'extcal_event_page.tpl';
 require_once __DIR__ . '/header.php';
 
-global $xoopsUser, $xoopsTpl;
-
-/** @var EventHandler $eventHandler */
-/** @var PermHandler $permHandler */
-/** @var FileHandler $fileHandler */
-/** @var LocationHandler $locationHandler */
-/** @var EventMemberHandler $eventmemberHandler */
-/** @var EventNotMemberHandler $eventNotMemberHandler */
-/** @var Helper $helper */
-$helper = Helper::getInstance();
-
-require_once XOOPS_ROOT_PATH . '/include/comment_view.php';
-
-if (!isset($_GET['event'])) {
-    $eventId = 0;
-} else {
-    $eventId = Request::getInt('event', 0, 'GET');
+$helper  = Helper::getInstance();
+$eventId = Request::getInt('event', 0, 'GET');
+$object  = $eventHandler->getEvent($eventId);
+if (!$object) {
+    redirect_header('calendar.php', 3, _NOPERM);
 }
-
-$myts                  = \MyTextSanitizer::getInstance(); // MyTextSanitizer object
-
-if (!function_exists('clear_unicodeslashes')) {
-    /**
-     * @param $text
-     *
-     * @return mixed
-     */
-    function clear_unicodeslashes($text)
-    {
-        $text = str_replace(["\\'"], "'", $text);
-        $text = str_replace(["\\\\\\'"], "'", $text);
-        $text = str_replace(['\\"'], '"', $text);
-
-        return $text;
-    }
-}
-
-// Retriving event
-$eventObj = $eventHandler->getEvent($eventId);
-
-if (!$eventObj) {
-    redirect_header('index.php', 3, '');
-}
-
-$event = $eventHandler->objectToArray($eventObj, ['cat_id', 'event_submitter']);
+$event = $eventHandler->objectToArray($object, ['cat_id', 'event_submitter']);
 $eventHandler->serverTimeToUserTime($event);
 
-// Adding formated date for start and end event
+// a repeated event: the date the visitor came from, and the next ones
+$agenda = new Agenda($helper);
+$dates  = [];
+$date   = Request::getString('date', '', 'GET');
+if ($event['event_isrecur']) {
+    $length = $event['event_end'] - $event['event_start'];
+    $wanted = preg_match('/^\d{4}-\d\d-\d\d$/', $date) ? (int)strtotime($date) : 0;
+    foreach ($agenda->between($wanted ?: time(), strtotime('+10 years', $wanted ?: time()), [], $eventId) as $one) {
+        if ($wanted && !$dates && date('Y-m-d', $one['start']) === $date) {
+            $event['event_start'] = $one['start'];
+            $event['event_end']   = $one['start'] + $length;
+        }
+        $dates[] = ['name' => $timeHandler->getFormatedDate($helper->getConfig('event_date_event'), $one['start']), 'url' => htmlspecialchars($one['url'], ENT_QUOTES)];
+        if (6 === count($dates)) {
+            break;
+        }
+    }
+}
 $eventHandler->formatEventDate($event, $helper->getConfig('event_date_event'));
 
-// Assign options form
-$xoopsTpl->assign('showIcon', $helper->getConfig('formShowIcon', 1));
-$xoopsTpl->assign('showLocation', $helper->getConfig('formShowLocation', 1));//
-$xoopsTpl->assign('showPrice', $helper->getConfig('formShowPrice', 1));//
-$xoopsTpl->assign('showOrganizer', $helper->getConfig('formShowOrganizer', 1));//
-$xoopsTpl->assign('showContact', $helper->getConfig('formShowContact', 1));//
-$xoopsTpl->assign('showUrl', $helper->getConfig('formShowUrl', 1));//
-$xoopsTpl->assign('showEmail', $helper->getConfig('formShowEmail', 1));//
-$xoopsTpl->assign('showAddress', $helper->getConfig('formShowAddress', 1));//
-$xoopsTpl->assign('showFile', $helper->getConfig('formShowFile', 1));//
-$xoopsTpl->assign('showPicture', $helper->getConfig('formShowPicture', 1));//
+$place = (int)$event['event_location'] ? $locationHandler->get((int)$event['event_location']) : null;
+$files = $fileHandler->objectToArray($fileHandler->getEventFiles($eventId));
+$fileHandler->formatFilesSize($files);
 
-// Assigning event to the template
+$user   = $agenda->user();
+$uid    = $user ? (int)$user->getVar('uid') : 0;
+$groups = [];
+foreach (['whos_going' => [$eventmemberHandler, 'event_member.php', _MD_EXTCAL_WHOS_GOING, _MD_EXTCAL_I_COME, _MD_EXTCAL_I_COME_UNDO], 'whosnot_going' => [$eventNotMemberHandler, 'event_notmember.php', _MD_EXTCAL_WHOSNOT_GOING, _MD_EXTCAL_I_DONT_COME, _MD_EXTCAL_I_DONT_COME_UNDO]] as $setting => [$handler, $action, $title, $add, $undo]) {
+    if (!$helper->getConfig($setting)) {
+        continue;
+    }
+    $members = $handler->getMembers($eventId);
+    $mine    = $uid && isset($members[$uid]);
+    $full    = 'whos_going' === $setting && $event['event_nbmember'] > 0 && count($members) >= $event['event_nbmember'];
+    $groups[] = [
+        'title'  => $title,
+        'number' => count($members) . ('whos_going' === $setting && $event['event_nbmember'] > 0 ? ' / ' . $event['event_nbmember'] : ''),
+        'people' => array_map(static fn($member): array => ['uid' => $member->getVar('uid'), 'uname' => $member->getVar('uname')], array_values($members)),
+        'button' => $uid ? ($mine ? $undo : ($full ? '' : $add)) : '',
+        'full'   => $full && !$mine,
+        'mode'   => $mine ? 'remove' : 'add',
+        'action' => $action,
+    ];
+}
+
+$isAdmin = $user && $user->isAdmin($helper->getModule()->getVar('mid'));
+$stored  = [(int)$object->getVar('event_start'), (int)$object->getVar('event_end')];
+$shift   = $event['event_isrecur'] ? $event['event_start'] - (int)xoops_getUserTimestamp($stored[0], $timeHandler->getUserTimeZone($user)) : 0;
+$plain   = static fn($html): string => trim(html_entity_decode(strip_tags((string)$html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+$xoopsTpl->assign('google', htmlspecialchars('https://calendar.google.com/calendar/render?' . http_build_query([
+    'action'   => 'TEMPLATE',
+    'text'     => $plain($event['event_title']),
+    'dates'    => gmdate('Ymd\THis\Z', $stored[0] + $shift) . '/' . gmdate('Ymd\THis\Z', $stored[1] + $shift),
+    'details'  => mb_substr($plain($event['event_desc']), 0, 800),
+    'location' => $place ? trim($plain($place->getVar('nom')) . ', ' . $plain($place->getVar('adresse')) . ', ' . $plain($place->getVar('ville')), ', ') : '',
+]), ENT_QUOTES));
 $xoopsTpl->assign('event', $event);
-// HTML is shown as such only when the preferences allow it
-$eventObj->setVar('dohtml', (int)$helper->getConfig('allow_html'));
-$xoopsTpl->assign('event_desc', $eventObj->getVar('event_desc'));
-$xoopsTpl->assign('event_address', $eventObj->getVar('event_address'));
-
-// Title of the page
-$xoopsTpl->assign('xoops_pagetitle', $event['event_title']);
-
-// $lang = array(
-//     'start' => _MD_EXTCAL_START, 'end' => _MD_EXTCAL_END, 'contact_info' => _MD_EXTCAL_CONTACT_INFO, 'email' => _MD_EXTCAL_EMAIL, 'url' => _MD_EXTCAL_URL, 'whos_going' => _MD_EXTCAL_WHOS_GOING, 'whosnot_going' => _MD_EXTCAL_WHOSNOT_GOING, 'reccur_rule' => _MD_EXTCAL_RECCUR_RULE, 'posted_by' => _MD_EXTCAL_POSTED_BY, 'on' => _MD_EXTCAL_ON
-// );
-// // Assigning language data to the template
-// $xoopsTpl->assign('lang', $lang);
-
-// Getting event attachement
-$eventFiles = $fileHandler->objectToArray($fileHandler->getEventFiles($eventId));
-$fileHandler->formatFilesSize($eventFiles);
-$xoopsTpl->assign('event_attachement', $eventFiles);
-
-// Token to disallow direct posting on membre/nonmember page
+$xoopsTpl->assign('dates', $dates);
+$xoopsTpl->assign('place', $place ? $locationHandler->objectToArray($place) : null);
+$xoopsTpl->assign('files', $files);
+$xoopsTpl->assign('groups', $groups);
 $xoopsTpl->assign('token', $GLOBALS['xoopsSecurity']->getTokenHTML());
-
-// Location
-$locationObj     = $locationHandler->get($event['event_location']);
-//$location = $locationHandler->objectToArray($locationObj);
-$location = $locationObj->vars;
-$xoopsTpl->assign('location', $location);
-
-// $t =print_r($locationObj->vars,true);
-// echo "<hr>location {$event['event_location']}<hr><pre>{$t}</pre><hr>";
-
-// ### For Who's Going function ###
-
-// If the who's goging function is enabled
-if ($helper->getConfig('whos_going')) {
-    // Retriving member's for this event
-    $members = $eventmemberHandler->getMembers($eventId);
-
-    // Initializing variable
-    $eventmember['member']['show_button'] = false;
-
-    $nbUser = 0;
-    // Making a list with members and counting regitered user's
-    foreach ($members as $k => $v) {
-        ++$nbUser;
-        $eventmember['member']['userList'][] = ['uid' => $k, 'uname' => $v->getVar('uname')];
-    }
-    $eventmember['member']['nbUser'] = $nbUser;
-
-    // If the user is logged
-    if ($xoopsUser) {
-        // Initializing variable
-        $eventmember['member']['show_button']     = true;
-        $eventmember['member']['button_disabled'] = '';
-
-        // If the user is already restired to this event
-        if (array_key_exists($xoopsUser->getVar('uid'), $members)) {
-            $eventmember['member']['button_text']    = _MD_EXTCAL_REMOVE_ME;
-            $eventmember['member']['joinevent_mode'] = 'remove';
-        } else {
-            $eventmember['member']['button_text']    = _MD_EXTCAL_ADD_ME;
-            $eventmember['member']['joinevent_mode'] = 'add';
-
-            // If this event is full
-            if (0 != $event['event_nbmember']
-                && $eventmemberHandler->getNbMember($eventId) >= $event['event_nbmember']) {
-                $eventmember['member']['disabled'] = ' disabled="disabled"';
-            }
-        }
-    }
+$xoopsTpl->assign('mayDelete', $isAdmin);
+$xoopsTpl->assign('mayEdit', $isAdmin || ($uid && (int)$event['user']['uid'] === $uid && $permHandler->isAllowed($user, 'extcal_cat_edit', (int)$event['cat']['cat_id'])));
+foreach (['Location', 'Price', 'Organizer', 'Contact', 'Url', 'Email', 'Address', 'File', 'Picture'] as $part) {
+    $xoopsTpl->assign('show' . $part, (bool)$helper->getConfig('formShow' . $part));
 }
+$xoopsTpl->assign('xoops_pagetitle', $event['event_title']);
+$xoTheme->addStylesheet('modules/extcal/assets/css/extcal.css');
 
-// ### For Who's not Going function ###
-
-// If the who's not goging function is enabled
-if ($helper->getConfig('whosnot_going')) {
-    // Retriving not member's for this event
-    $notmembers = $eventNotMemberHandler->getMembers($eventId);
-
-    // Initializing variable
-    $eventmember['notmember']['show_button'] = false;
-
-    $nbUser = 0;
-    // Making a list with not members
-    foreach ($notmembers as $k => $v) {
-        ++$nbUser;
-        $eventmember['notmember']['userList'][] = ['uid' => $k, 'uname' => $v->getVar('uname')];
-    }
-    $eventmember['notmember']['nbUser'] = $nbUser;
-
-    // If the user is logged
-    if ($xoopsUser) {
-        // Initializing variable
-        $eventmember['notmember']['show_button']     = true;
-        $eventmember['notmember']['button_disabled'] = '';
-
-        // If the user is already restired to this event
-        if (array_key_exists($xoopsUser->getVar('uid'), $notmembers)) {
-            $eventmember['notmember']['button_text']    = _MD_EXTCAL_REMOVE_ME;
-            $eventmember['notmember']['joinevent_mode'] = 'remove';
-        } else {
-            $eventmember['notmember']['button_text']    = _MD_EXTCAL_ADD_ME;
-            $eventmember['notmember']['joinevent_mode'] = 'add';
-        }
-    }
-}
-
-// If who's going or not going function is enabled
-if ($helper->getConfig('whos_going') || $helper->getConfig('whosnot_going')) {
-    $xoopsTpl->assign('eventmember', $eventmember);
-}
-
-// Checking user perm
-if ($xoopsUser) {
-    $xoopsTpl->assign('isAdmin', $xoopsUser->isAdmin());
-    $canEdit = $permHandler->isAllowed($xoopsUser, 'extcal_cat_edit', $event['cat']['cat_id'])
-               && $xoopsUser->getVar('uid') == $event['user']['uid'];
-    $xoopsTpl->assign('canEdit', $canEdit);
-} else {
-    $xoopsTpl->assign('isAdmin', false);
-    $xoopsTpl->assign('canEdit', false);
-}
-
-$xoopsTpl->assign('whosGoing', $helper->getConfig('whos_going'));
-$xoopsTpl->assign('whosNotGoing', $helper->getConfig('whosnot_going'));
-
-//-------------
-$xoopsTpl->assign('params', $params);
-$tNavBar = getNavBarTabs($params['view']);
-$xoopsTpl->assign('tNavBar', $tNavBar);
-//---------------------
-
-
-// TZV //
-// mb missing for xBootstrap templates by Tzvook
-$lang = ['start'      => _MD_EXTCAL_START,
-         'end'        => _MD_EXTCAL_END,
-         'calmonth'   => _MD_EXTCAL_NAV_CALMONTH,
-         'calweek'    => _MD_EXTCAL_NAV_CALWEEK,
-         'year'       => _MD_EXTCAL_NAV_YEAR,
-         'month'      => _MD_EXTCAL_NAV_MONTH,
-         'week'       => _MD_EXTCAL_NAV_WEEK,
-         'day'        => _MD_EXTCAL_NAV_DAY,
-         'agendaweek' => _MD_EXTCAL_NAV_AGENDA_WEEK,
-         'agendaday'  => _MD_EXTCAL_NAV_AGENDA_DAY,
-         'search'     => _MD_EXTCAL_NAV_SEARCH,
-         'newevent'   => _MD_EXTCAL_NAV_NEW_EVENT,
-];
-
-// Assigning language data to the template
-$xoopsTpl->assign('lang', $lang);
-$xoopsTpl->assign('view', 'event');
-
-
-
-/*  test modofication status    JJD
-  $k = 'status';
-  $isStatus = _EXTCAL_STATUS_DESINSCRIPTION;
-  $xfStatus = new \XoopsFormSelect('', $k, $isStatus, 1, false) ;
-  $tStatus = array(_EXTCAL_STATUS_NONE    => _MD_EXTCAL_LIB_NONE,
-                   _EXTCAL_STATUS_COME    => _MD_EXTCAL_LIB_COME,
-                   _EXTCAL_STATUS_NOTCOME => _MD_EXTCAL_LIB_NOTCOME);
-
-  $xfStatus->addOptionArray($tStatus);
-  $xoopsTpl->assign('status', $xfStatus->render());
-*/
-
-/** @var xos_opal_Theme $xoTheme */
-$xoTheme->addScript('browse.php?modules/extcal/assets/js/highslide.js');
-$xoTheme->addStylesheet('browse.php?modules/extcal/assets/js/highslide.css');
-
-//function XoopsFormDhtmlTextArea($caption, $name, $value = "", $rows = 5, $cols = 50, $hiddentext = "xoopsHiddenText", $options = []);
-
+require XOOPS_ROOT_PATH . '/include/comment_view.php';
 require_once XOOPS_ROOT_PATH . '/footer.php';

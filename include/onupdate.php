@@ -1,4 +1,5 @@
-<?php
+<?php declare(strict_types=1);
+
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,194 +11,76 @@
  */
 
 /**
- * @copyright    {@link https://xoops.org/ XOOPS Project}
- * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
- * @since
- * @author       XOOPS Development Team,
+ * Brings an older version up to date
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  */
 
-use XoopsModules\Extcal\{
-    Helper,
-    Utility,
-    Common
-};
+use XoopsModules\Extcal\{Common, Utility};
 
-if ((!defined('XOOPS_ROOT_PATH')) || !($GLOBALS['xoopsUser'] instanceof \XoopsUser)
-    || !$GLOBALS['xoopsUser']->isAdmin()) {
-    exit('Restricted access' . PHP_EOL);
+if (!defined('XOOPS_ROOT_PATH') || !($GLOBALS['xoopsUser'] ?? null) instanceof \XoopsUser || !$GLOBALS['xoopsUser']->isAdmin()) {
+    exit('Restricted access');
 }
 
-/**
- * @param string $tablename
- *
- * @return bool
- */
-function tableExists($tablename)
+function xoops_module_pre_update_extcal(\XoopsModule $module): bool
 {
-    $result = $GLOBALS['xoopsDB']->queryF("SHOW TABLES LIKE '$tablename'");
-
-    return $GLOBALS['xoopsDB']->getRowsNum($result) > 0;
-}
-
-/**
- * Prepares system prior to attempting to install module
- * @param \XoopsModule $module {@link XoopsModule}
- *
- * @return bool true if ready to install, false if not
- */
-function xoops_module_pre_update_extcal(\XoopsModule $module)
-{
-    /** @var Utility $utility */
     $utility = new Utility();
-
-    $xoopsSuccess = $utility::checkVerXoops($module);
-    $phpSuccess   = $utility::checkVerPhp($module);
-
-    //mb    return $xoopsSuccess && $phpSuccess;
-
-    //    XoopsLoad::load('migrate', 'extcal');
-    /** @var Common\Configurator $configurator */
-    $configurator = new Common\Configurator();
-
-    //create upload folders
-    $uploadFolders = $configurator->uploadFolders;
-    foreach ($uploadFolders as $value) {
-        $utility::prepareFolder($value);
+    if (!$utility::checkVerXoops($module) || !$utility::checkVerPhp($module)) {
+        return false;
     }
-
-    /* handled under: xoops_module_update_extcal
-    $migrator = new Common\Migrate($configurator);
-    $migrator->synchronizeSchema();
-    */
+    $configurator = new Common\Configurator();
+    foreach ($configurator->uploadFolders as $folder) {
+        $utility::prepareFolder($folder);
+    }
+    (new Common\Migrate())->synchronizeSchema();
 
     return true;
 }
 
 /**
- * Performs tasks required during update of the module
- * @param \XoopsModule $module {@link XoopsModule}
- * @param null         $prevVersion
- *
- * @return bool true if update successful, false if not
+ * @param int|string|null $previousVersion 237, "2.40.0-RC 3" or "3.0.0"
  */
-function xoops_module_update_extcal(\XoopsModule $module, $prevVersion = null)
+function xoops_module_update_extcal(\XoopsModule $module, $previousVersion = null): bool
 {
-    //    global $xoopsDB;
-    $moduleDirName = basename(dirname(__DIR__));
-
-    $newVersion = (int)\str_replace('.', '', $module->getVar('version'));
-    $previousVersion = (int)\str_replace('.', '', $prevVersion);
-    if ($newVersion == $previousVersion) {
-        return true;
-    }
-
-    $fld = XOOPS_ROOT_PATH . '/modules/' . $module->getVar('dirname') . '/versions/';
-    $cls = 'Extcal_%1$s';
-
-    $version = [
-        '2_04' => 204,
-        '2_15' => 215,
-        '2_21' => 221,
-        '2_28' => 228,
-        '2_29' => 229,
-        '2_33' => 233,
-        '2_34' => 234,
-        '2_35' => 235,
-        '2_37' => 237,
-    ];
-
-    //    while (list($key, $val) = each($version)) {
-    foreach ($version as $key => $val) {
-        if ($previousVersion < $val) {
-            $name = sprintf($cls, $key);
-            $f    = $fld . $name . '.php';
-            //ext_echo ("<hr>{$f}<hr>");
-            if (is_readable($f)) {
-                echo "update version: {$key} = {$val}<br>";
-                require_once $f;
-                $cl = new $name($module, ['previousVersion' => $previousVersion]);
-            }
+    $previous = (string)$previousVersion;
+    $number   = preg_match('/^(\d+)\.(\d+)/', $previous, $match) ? 100 * (int)$match[1] + (int)$match[2] : (int)$previous;
+    foreach (['2_04' => 204, '2_15' => 215, '2_21' => 221, '2_28' => 228, '2_33' => 233, '2_34' => 234, '2_35' => 235, '2_37' => 237] as $key => $version) {
+        $file = dirname(__DIR__) . '/versions/Extcal_' . $key . '.php';
+        if ($number > 0 && $number < $version && is_file($file)) {
+            require_once $file;
+            $class = 'Extcal_' . $key;
+            new $class($module, ['previousVersion' => $number]);
         }
     }
 
-    $moduleDirNameUpper = mb_strtoupper($moduleDirName);
-
-    /** @var Utility $utility */
-    /** @var Common\Configurator $configurator */
-    $utility      = new Utility();
-    $configurator = new Common\Configurator();
-
-    $migrator = new Common\Migrate($configurator);
-    //$migrator->synchronizeSchema(); // TODO goffy: deactivate temporary, as it deletes columns from extcal_cat
-
-    // files of older versions that no page uses
-    foreach (['admin/upgrade.php', 'class/pclerror.lib.php', 'class/pcltar.lib.php', 'class/pcltrace.lib.php', 'templates/extcal_mail_member_tpl.tpl', 'templates/blocks/test.tpl', 'class/pear/Calendar/docs', 'class/pear/Calendar/tests', 'tests'] as $path) {
-        $path = $GLOBALS['xoops']->path('modules/' . $moduleDirName . '/' . $path);
-        if (is_file($path)) {
-            @unlink($path);
-        } elseif (is_dir($path) && !is_link($path)) {
-            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
-            foreach ($files as $file) {
-                $file->isDir() && !$file->isLink() ? @rmdir($file->getPathname()) : @unlink($file->getPathname());
-            }
-            @rmdir($path);
+    // files of version 2 that would stay behind when the new ones are copied over them
+    $root = dirname(__DIR__);
+    $old  = [];
+    foreach (require __DIR__ . '/removed-files.php' as $name) {
+        extcal_remove($root . '/' . $name);
+        if (str_ends_with($name, '.tpl')) {
+            $old[] = $GLOBALS['xoopsDB']->quote(basename($name));
         }
     }
+    $old[] = "'extcal_mail_member_html.tpl'";
+    $names = implode(',', $old);
+    $files = $GLOBALS['xoopsDB']->prefix('tplfile');
+    $texts = $GLOBALS['xoopsDB']->prefix('tplsource');
+    $GLOBALS['xoopsDB']->exec("DELETE s FROM `$texts` s INNER JOIN `$files` f ON f.tpl_id = s.tpl_id WHERE f.tpl_module = 'extcal' AND f.tpl_file IN ($names)");
+    $GLOBALS['xoopsDB']->exec("DELETE FROM `$files` WHERE tpl_module = 'extcal' AND tpl_file IN ($names)");
 
-    if ($previousVersion < 240) {
-        //delete old HTML templates
-        if (count($configurator->templateFolders) > 0) {
-            foreach ($configurator->templateFolders as $folder) {
-                $templateFolder = $GLOBALS['xoops']->path('modules/' . $moduleDirName . $folder);
-                if (is_dir($templateFolder)) {
-                    $templateList = array_diff(scandir($templateFolder, SCANDIR_SORT_NONE), ['..', '.']);
-                    foreach ($templateList as $k => $v) {
-                        $fileInfo = new \SplFileInfo($templateFolder . $v);
-                        if ('html' === $fileInfo->getExtension() && 'index.html' !== $fileInfo->getFilename() && file_exists($templateFolder . $v)) {
-                            unlink($templateFolder . $v);
-                        }
-                    }
-                }
-            }
+    return true;
+}
+
+function extcal_remove(string $path): void
+{
+    if (is_dir($path) && !is_link($path)) {
+        foreach (array_diff(scandir($path) ?: [], ['.', '..']) as $name) {
+            extcal_remove($path . '/' . $name);
         }
-
-        //  ---  COPY blank.png FILES ---------------
-        if (count($configurator->copyBlankFiles) > 0) {
-            $file = dirname(__DIR__) . '/assets/images/blank.png';
-            foreach (array_keys($configurator->copyBlankFiles) as $i) {
-                $dest = $configurator->copyBlankFiles[$i] . '/blank.png';
-                $utility::copyFile($file, $dest);
-            }
-        }
-
-        //  ---  DELETE OLD FILES ---------------
-        if (count($configurator->oldFiles) > 0) {
-            //    foreach (array_keys($GLOBALS['uploadFolders']) as $i) {
-            foreach (array_keys($configurator->oldFiles) as $i) {
-                $tempFile = $GLOBALS['xoops']->path('modules/' . $moduleDirName . $configurator->oldFiles[$i]);
-                if (is_file($tempFile)) {
-                    unlink($tempFile);
-                }
-            }
-        }
-
-        //---------------------
-
-        //delete .html entries from the tpl table
-        $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . "' AND `tpl_file` LIKE '%.html%'";
-        $GLOBALS['xoopsDB']->queryF($sql);
-
-        // Load class XoopsFile ====================
-        xoops_load('XoopsFile');
-
-        //delete /images directory ============
-        $imagesDirectory = $GLOBALS['xoops']->path('modules/' . $module->getVar('dirname', 'n') . '/images/');
-        $folderHandler   = \XoopsFile::getHandler('folder', $imagesDirectory);
-        $folderHandler->delete($imagesDirectory);
+        @rmdir($path);
+    } elseif (is_file($path)) {
+        @unlink($path);
     }
-    /** @var \XoopsGroupPermHandler $grouppermHandler */
-    $grouppermHandler = xoops_getHandler('groupperm');
-
-    return $grouppermHandler->deleteByModule($module->getVar('mid'), 'item_read');
 }

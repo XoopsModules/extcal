@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,13 +15,11 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
 //Kraven 30
-
 
 require_once XOOPS_ROOT_PATH . '/kernel/object.php';
 
@@ -33,6 +31,24 @@ require_once XOOPS_ROOT_PATH . '/kernel/object.php';
  */
 class Location extends \XoopsObject
 {
+    private $id;
+    private $nom;
+    private $description;
+    private $logo;
+    private $categorie;
+    private $adresse;
+    private $adresse2;
+    private $cp;
+    private $ville;
+    private $tel_fixe;
+    private $tel_portable;
+    private $mail;
+    private $site;
+    private $horaires;
+    private $divers;
+    private $tarifs;
+    private $map;
+
     public function __construct()
     {
         //Toutes les attributs de la table
@@ -68,11 +84,10 @@ class Location extends \XoopsObject
             $action = $_SERVER['REQUEST_URI'];
         }
 
-        $title = $this->isNew() ? \sprintf(\_MD_EXTCAL_LOCATION_ADD) : \sprintf(\_MD_EXTCAL_LOCATION_EDIT);
+        $title = $this->isNew() ? \_MD_EXTCAL_LOCATION_ADD : \_MD_EXTCAL_LOCATION_EDIT;
 
         require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 
-        /** @var \XoopsThemeForm $form */
         $form = new \XoopsThemeForm($title, 'form', $action, 'post', true);
         $form->setExtra('enctype="multipart/form-data"');
 

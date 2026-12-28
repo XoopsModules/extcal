@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,12 +15,9 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
-
-
 
 // require_once __DIR__ . '/ExtcalPersistableObjectHandler.php';
 require_once XOOPS_ROOT_PATH . '/class/uploader.php';
@@ -30,6 +27,17 @@ require_once XOOPS_ROOT_PATH . '/class/uploader.php';
  */
 class File extends \XoopsObject
 {
+    private $file_id;
+    private $file_name;
+    private $file_nicename;
+    private $file_mimetype;
+    private $file_size;
+    private $file_download;
+    private $file_date;
+    private $file_approved;
+    private $event_id;
+    private $uid;
+
     /**
      * File constructor.
      */

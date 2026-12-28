@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * extCal module.
@@ -10,15 +10,20 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright ::  XOOPS Project (https://xoops.org)
- * @license   ::    http://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright ::  2000-2026 XOOPS Project (https://xoops.org)
+ * @license   ::    GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @subpackage:: admin
  *
  * @since     :       2.5.0
  *
  * @author    Mamba (www.xoops.org)
  **/
-$pathIcon32 = \Xmf\Module\Admin::iconUrl('', 32);
-echo "<div class='adminfooter'>\n" . "  <div style='text-align: center;'>\n" . "    <a href='https://xoops.org' rel='external'><img src='{$pathIcon32}/xoopsmicrobutton.gif' alt='XOOPS' title='XOOPS'></a>\n" . "  </div>\n" . '  ' . _AM_MODULEADMIN_ADMIN_FOOTER . "\n" . '</div>';
 
-xoops_cp_footer();
+use Xmf\Module\Admin;
+
+$pathIcon32 = Admin::iconUrl('', '32');
+if (!isset($GLOBALS['moduleWorkspace']) || !$GLOBALS['moduleWorkspace']->modern()) {
+    echo "<div class='adminfooter'>\n" . "  <div style='text-align: center;'>\n" . "    <a href='https://xoops.org' rel='external'><img src='{$pathIcon32}/xoopsmicrobutton.gif' alt='XOOPS' title='XOOPS'></a>\n" . "  </div>\n" . '  ' . _AM_MODULEADMIN_ADMIN_FOOTER . "\n" . '</div>';
+}
+
+isset($GLOBALS['moduleWorkspace']) ? $GLOBALS['moduleWorkspace']->footer() : xoops_cp_footer();

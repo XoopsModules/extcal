@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal\Common;
 
@@ -18,34 +18,38 @@ namespace XoopsModules\Extcal\Common;
  * @category  Migrate
  * @author    Richard Griffith <richard@geekwright.com>
  * @copyright 2016 XOOPS Project (https://xoops.org)
- * @license   GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @link      https://xoops.org
  */
 class Migrate extends \Xmf\Database\Migrate
 {
+    private $moduleDirName;
     private $renameTables;
+    private $renameColumns;
 
     /**
      * Migrate constructor.
-     * @param \XoopsModules\Extcal\Common\Configurator $configurator
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
-    public function __construct(\XoopsModules\Extcal\Common\Configurator $configurator)
+    public function __construct()
     {
         $class = __NAMESPACE__ . '\\' . 'Configurator';
         if (!\class_exists($class)) {
             throw new \RuntimeException("Class '$class' not found");
         }
-        $configurator       = new $class();
-        $this->renameTables = $configurator->renameTables;
+        $configurator        = new $class();
+        $this->renameTables  = $configurator->renameTables;
+        $this->renameColumns = $configurator->renameColumns;
 
-        $moduleDirName = \basename(\dirname(\dirname(__DIR__)));
-        parent::__construct($moduleDirName);
+        $this->moduleDirName = \basename(\dirname(__DIR__, 2));
+        parent::__construct($this->moduleDirName);
     }
 
     /**
      * rename table if needed
      */
-    private function renameTable()
+    private function renameTable(): void
     {
         foreach ($this->renameTables as $oldName => $newName) {
             if ($this->tableHandler->useTable($oldName) && !$this->tableHandler->useTable($newName)) {
@@ -55,16 +59,18 @@ class Migrate extends \Xmf\Database\Migrate
     }
 
     /**
-     * @param $tableName
-     * @param $columnName
-     * @param $newName
+     * rename columns if needed
      */
-    private function renameColumn($tableName, $columnName, $newName)
+    private function renameColumns(): void
     {
-        if ($this->tableHandler->useTable($tableName)) {
-            $attributes = $this->tableHandler->getColumnAttributes($tableName, $columnName);
-            if (false !== \strpos($attributes, ' int(')) {
-                $this->tableHandler->alterColumn($tableName, $columnName, $attributes, $newName);
+        foreach ($this->renameColumns as $tableName => $subarray) {
+            if ($this->tableHandler->useTable($tableName)) {
+                $oldName    = $subarray['from'];
+                $newName    = $subarray['to'];
+                $attributes = $this->tableHandler->getColumnAttributes($tableName, $oldName);
+                if (false !== $attributes && false !== \mb_strpos($attributes, ' int(')) {
+                    $this->tableHandler->alterColumn($tableName, $oldName, $attributes, $newName);
+                }
             }
         }
     }
@@ -76,12 +82,15 @@ class Migrate extends \Xmf\Database\Migrate
      *   table and column renames
      *   data conversions
      */
-    protected function preSyncActions()
+    protected function preSyncActions(): void
     {
         // rename table
         if ($this->renameTables && \is_array($this->renameTables)) {
             $this->renameTable();
         }
-                $this->renameColumn('extcal_event', 'event_etablissement','event_location');
+        // rename column
+        if ($this->renameColumns && \is_array($this->renameColumns)) {
+            $this->renameColumns();
+        }
     }
 }

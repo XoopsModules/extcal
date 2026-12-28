@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,30 +12,32 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
-use XoopsModules\Extcal\{
-    Helper,
-    EventHandler,
-    FileHandler,
-    Utility,
-    CategoryHandler,
-    EventmemberHandler,
-    LocationHandler
-};
+use Xmf\Module\Admin;
 use Xmf\Request;
+use XoopsModules\Extcal\{
+    CategoryHandler,
+    EventHandler,
+    EventmemberHandler,
+    FileHandler,
+    Helper,
+    LocationHandler,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 require_once XOOPS_ROOT_PATH . '/class/pagenav.php';
-// require_once  dirname(__DIR__) . '/class/form/extcalform.php';
+// require_once  \dirname(__DIR__) . '/class/form/extcalform.php';
 
-// require_once  dirname(__DIR__) . '/class/Utility.php';
+// require_once  \dirname(__DIR__) . '/class/Utility.php';
 
 /** @var Helper $helper */
 $helper = Helper::getInstance();
+
+//TODO get individual variables
 
 $op = Request::getCmd('op', '');
 
@@ -58,14 +60,14 @@ function deleteEvents($ids)
     //    while (list($k, $t) = each($rst)) {
     foreach ($rst as $k => $t) {
         if ('' != $t['event_picture1']) {
-            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . basename($t['event_picture1']);
+            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . $t['event_picture1'];
             if (is_file($f)) {
                 unlink($f);
             }
         }
 
         if ('' != $t['event_picture2']) {
-            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . basename($t['event_picture2']);
+            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . $t['event_picture2'];
             if (is_file($f)) {
                 unlink($f);
             }
@@ -103,7 +105,7 @@ switch ($op) {
 
         //exit;
         ///////////////////////////////////////////////////////////////////////////////
-        Utility::loadImg($_POST, $event_picture1, $event_picture2);
+        Utility::loadImg($_REQUEST, $event_picture1, $event_picture2);
         ///////////////////////////////////////////////////////////////////////////////
         $data = [
             'event_title'        => Request::getString('event_title', '', 'POST'),
@@ -150,7 +152,10 @@ switch ($op) {
                 $fileHandler->createFile($eventHandler->getInsertId());
                 $cat = $categoryHandler->getCat(Request::getInt('cat_id', 0, 'POST'), $xoopsUser, 'all');
                 $notificationHandler->triggerEvent('global', 0, 'new_event', ['EVENT_TITLE' => Request::getString('event_title', '', 'POST')]);
-                $notificationHandler->triggerEvent('cat', Request::getInt('cat_id', 0, 'POST'),'new_event_cat',
+                $notificationHandler->triggerEvent(
+                    'cat',
+                    Request::getInt('cat_id', 0, 'POST'),
+                    'new_event_cat',
                     [
                         'EVENT_TITLE' => Request::getString('event_title', '', 'POST'),
                         'CAT_NAME'    => $cat->getVar('cat_name'),
@@ -165,7 +170,7 @@ switch ($op) {
     case 'clone': /* sur validation du formulaire */
     case 'modify':
         $action = (('clone' === $op) ? 'clone' : 'edit');
-        xoops_cp_header();
+        $moduleWorkspace->header();
         //================================================
         // require_once (XOOPS_ROOT_PATH . '/class/xoopsform/tc_calendar/formtccalendar.php');
         //
@@ -198,14 +203,14 @@ switch ($op) {
         // @author      Gregory Mage (Aka Mage)
         //***************************************************************************************
         //         require_once XOOPS_ROOT_PATH . "/modules/extcal/class/admin.php";
-        $adminObject = \Xmf\Module\Admin::getInstance();
-        $adminObject->displayNavigation(basename(__FILE__));
+        $adminObject = Admin::getInstance();
+        $moduleWorkspace->navigation($adminObject, basename(__FILE__));
         //***************************************************************************************
 
         $eventId      = Request::getInt('event_id', 0, 'GET');
         $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
 
-        echo '<fieldset><legend style="font-weight:bold; color:#990000;">' . _MD_EXTCAL_EDIT_EVENT . '</legend>';
+        echo '<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">' . _MD_EXTCAL_EDIT_EVENT . '</legend>';
 
         /** @var \XoopsThemeForm $form */
         $form = $eventHandler->getEventForm('admin', $action, ['event_id' => $eventId]);
@@ -215,7 +220,7 @@ switch ($op) {
 
         echo '</fieldset><br>';
 
-        xoops_cp_footer();
+        $moduleWorkspace->footer();
 
         break;
     case 'clone2': /* sur clique de l'icone du formulaire*/
@@ -254,29 +259,29 @@ switch ($op) {
             deleteEvents(Request::getInt('event_id', 0, 'POST'));
             redirect_header('event.php', 3, _AM_EXTCAL_EVENT_DELETED, false);
         } else {
-            xoops_cp_header();
+            $moduleWorkspace->header();
             // @author      Gregory Mage (Aka Mage)
             //***************************************************************************************
             //require_once XOOPS_ROOT_PATH . "/modules/extcal/class/admin.php";
-            $adminObject = \Xmf\Module\Admin::getInstance();
-            $adminObject->displayNavigation(basename(__FILE__));
+            $adminObject = Admin::getInstance();
+            $moduleWorkspace->navigation($adminObject, basename(__FILE__));
             //***************************************************************************************
 
             $hiddens = ['event_id' => Request::getInt('event_id', 0, 'GET'), 'form_delete' => '', 'confirm' => 1];
             xoops_confirm($hiddens, 'event.php?op=delete', _AM_EXTCAL_CONFIRM_DELETE_EVENT, _DELETE, 'event.php');
 
-            xoops_cp_footer();
+            $moduleWorkspace->footer();
         }
 
         break;
-    case 'deleteselection':
+    case 'deleteselection': // Request::getCmd() gives small letters
 
-        xoops_cp_header();
+        $moduleWorkspace->header();
         // @author      Gregory Mage (Aka Mage)
         //***************************************************************************************
         //require_once XOOPS_ROOT_PATH . "/modules/extcal/class/admin.php";
-        $adminObject = \Xmf\Module\Admin::getInstance();
-        $adminObject->displayNavigation(basename(__FILE__));
+        $adminObject = Admin::getInstance();
+        $moduleWorkspace->navigation($adminObject, basename(__FILE__));
         //***************************************************************************************
         if (isset($_POST['deleteSelection'][0])) {
             $msg = _AM_EXTCAL_CONFIRM_DELETE_ALL;
@@ -287,14 +292,14 @@ switch ($op) {
         }
 
         //           $msg = ((isset($_POST['deleteSelection'][0])) ? _AM_EXTCAL_CONFIRM_DELETE_ALL : _AM_EXTCAL_CONFIRM_DELETE_SELECTION);
-        //           $ids = array_keys($_POST['deleteEvents']);
+        //           $ids = array_keys(Request::getArray('deleteEvents', [], 'POST'));
         $ids = implode(',', array_map('intval', $ids));
         //echo $ids.'<br>';
         $hiddens = ['event_ids' => $ids, 'form_delete' => '', 'confirm' => 1];
         //$hiddens = array('event_ids' => $_POST['deleteEvents'], 'form_delete' => '', 'confirm' => 1);
         xoops_confirm($hiddens, 'event.php?op=deleteSelectionOK', $msg, _DELETE, 'event.php');
 
-        xoops_cp_footer();
+        $moduleWorkspace->footer();
 
         break;
     case 'deleteselectionok':
@@ -325,20 +330,20 @@ switch ($op) {
         $start          = Request::getInt('start', 0, 'GET');
         $nbEventsByPage = $helper->getConfig('nbEventsByPage');
 
-        xoops_cp_header();
+        $moduleWorkspace->header();
         // @author      Gregory Mage (Aka Mage)
         //***************************************************************************************
 
-        $adminObject = \Xmf\Module\Admin::getInstance();
-        $adminObject->displayNavigation(basename(__FILE__));
+        $adminObject = Admin::getInstance();
+        $moduleWorkspace->navigation($adminObject, basename(__FILE__));
         //***************************************************************************************
 
         $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
         $events       = $eventHandler->objectToArray($eventHandler->getNewEvent($start, $nbEventsByPage, 0, true), ['cat_id']);
         $eventHandler->formatEventsDate($events, _SHORTDATESTRING);
 
-        echo '<fieldset><legend style="font-weight:bold; color:#990000;">' . _AM_EXTCAL_APPROVED_EVENT . '</legend>';
-        echo '<fieldset><legend style="font-weight:bold; color:#0A3760;">' . _AM_EXTCAL_INFORMATION . '</legend>';
+        echo '<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">' . _AM_EXTCAL_APPROVED_EVENT . '</legend>';
+        echo '<fieldset><legend style="font-weight:bold; color:var(--primary, #0A3760);">' . _AM_EXTCAL_INFORMATION . '</legend>';
         //echo'<img src='. XOOPS_URL .'/'. $moduleInfo->getInfo('dirmoduleadmin').'/assets/images/action/edit.png' .' '.'style=vertical-align:middle;>&nbsp;&nbsp;' . _AM_EXTCAL_INFO_EDIT . '<br>';
         //echo'<img src='. XOOPS_URL .'/'. $moduleInfo->getInfo('dirmoduleadmin').'/assets/images/action/delete.png'. ' '."style=vertical-align:middle;>&nbsp;&nbsp;". _AM_EXTCAL_INFO_DELETE;
 
@@ -347,7 +352,7 @@ switch ($op) {
 
         echo '</fieldset><br>';
 
-        echo '<fieldset><legend style="font-weight:bold; color:#0A3760;">' . _MD_EXTCAL_SUBMITED_EVENT . '</legend>';
+        echo '<fieldset><legend style="font-weight:bold; color:var(--primary, #0A3760);">' . _MD_EXTCAL_SUBMITED_EVENT . '</legend>';
 
         echo '<form method="POST" action="event.php">';
         echo '<input type="hidden" name="op" value="deleteSelection">';
@@ -376,12 +381,8 @@ switch ($op) {
                 echo "<input type='hidden' name='deleteAllEvents[{$event['event_id']}]' value='1'>";
                 echo '</td>';
                 echo "<td align = 'center' width='5%'>" . $event['event_id'] . '</td>';
-                echo "<td  width='10%'>";
-                if (isset($event['cat']['cat_id'])) {
-                    echo '<a href=cat.php?op=modify&amp;cat_id=' . $event['cat']['cat_id'] . '&form_modify' . '>'
-                        . $event['cat']['cat_name'] . '</a>';
-                }
-                echo '</td>';
+                echo "<td  width='10%'>" . '<a href=cat.php?op=modify&amp;cat_id=' . $event['cat']['cat_id'] . '&form_modify' . '>' . $event['cat']['cat_name'] . '</a>' . '</td>';
+
                 echo '<td>' . '<a href=event.php?op=modify&amp;event_id=' . $event['event_id'] . '>' . $event['event_title'] . '</a>' . '</td>';
 
                 //                 if ($event['event_isrecur']) {
@@ -429,7 +430,7 @@ switch ($op) {
         echo '</fieldset>';
         echo '</fieldset><br><br>';
         //Fin de la liste des evennement -------------------------------------
-        echo '<fieldset><legend style="font-weight:bold; color:#990000;">' . _MD_EXTCAL_SUBMIT_EVENT . '</legend>';
+        echo '<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">' . _MD_EXTCAL_SUBMIT_EVENT . '</legend>';
 
         /** @var \XoopsThemeForm $form */
         $form = $eventHandler->getEventForm('admin');

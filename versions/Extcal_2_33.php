@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * extcal module.
  *
@@ -9,21 +9,18 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright           XOOPS Project (https://xoops.org)
- * @license             http://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright           2000-2026 XOOPS Project (https://xoops.org)
+ * @license             GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  *
  * @since               2.2
  *
- * @author              JJDai <http://xoops.kiolo.com>
+ * @author              JJDai <https://xoops.kiolo.com>
  **/
-
 //----------------------------------------------------
 class Extcal_2_33
 {
     //----------------------------------------------------
-
     /**
-     * @param \XoopsModule $module
      * @param              $options
      */
     public function __construct(\XoopsModule $module, $options)
@@ -35,32 +32,31 @@ class Extcal_2_33
     }
 
     //----------------------------------------------------
-    public function alterTable_cat()
+    public function alterTable_cat(): void
     {
         global $xoopsDB;
         $tbl = $xoopsDB->prefix('extcal_cat');
 
         $sql = <<<__sql__
-ALTER TABLE `{$tbl}`
-  ADD `cat_weight` INT NOT NULL DEFAULT '0';
-__sql__;
+            ALTER TABLE `{$tbl}`
+              ADD `cat_weight` INT NOT NULL DEFAULT '0';
+            __sql__;
 
         $xoopsDB->queryF($sql);
     }
 
     //----------------------------------------------------
-    public function alterTable_eventmember()
+    public function alterTable_eventmember(): void
     {
         global $xoopsDB;
         $tbl = $xoopsDB->prefix('eventmember');
 
         $sql = <<<__sql__
-ALTER TABLE `{$tbl}`
-  ADD `status` INT NOT NULL DEFAULT '0';
-__sql__;
+            ALTER TABLE `{$tbl}`
+              ADD `status` INT NOT NULL DEFAULT '0';
+            __sql__;
 
         $xoopsDB->queryF($sql);
     }
-
     //-----------------------------------------------------------------
 }   // fin de la classe

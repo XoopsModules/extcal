@@ -1,3 +1,19 @@
+<h5>3.0.0 Alpha 1  [2026-12-27]</h5>  Dev: XOOPS 2.8.0, PHP 8.4, PHP 8.5
+<hr>
+- One calendar page with month, week, day, list and year (FullCalendar 7.2.0, MIT). It takes the colors of the theme and works on phones. Without scripts the page shows the month as a list.
+- PEAR Calendar, Highslide, the Flash slideshow, the clocks and pcltar are gone; PHP's own date classes do the work
+- Subscribe to all events or to one category in a calendar app or in Google Calendar; one event can be added to a calendar
+- Repeated events: the first weekday of a month is right, the change to summer time keeps the hour, the time zone of the visitor counts, and no date is before the start
+- The blocks for today, for the next, new and random events and by category show repeated events too, and keep the chosen categories
+- The page of an event shows the next dates of a repeated event
+- More than 127 seats
+- Rights, forms, files and the search were improved. Please update.
+- Administrators of the module have every right in every category, without a setting
+- Permissions: one page in place of five forms, with the shared permission table of XOOPS (XMF): all categories, or one category with all its rights
+- The old addresses (view_*.php) lead to the new page
+- Settings that are not used any more are gone: tabs and their order, hours and days of the agenda, position of the list, date patterns of the old pages, hiding past events, tooltips, PEAR path, kind of mail
+- Themes: the templates have new names (extcal_calendar, extcal_event_page, extcal_place, extcal_search_page, extcal_form, extcal_tabs, extcal_block_month); copies of the old ones in a theme are not used any more
+
 <h5>2.41.0 Stable  [2026-12-27]</h5>  Dev: XOOPS 2.5.11 and 2.7.5, PHP 7.4 and 8.x
 <hr>
 A maintenance release. All sites with an older version should update.
@@ -9,18 +25,15 @@ A maintenance release. All sites with an older version should update.
 - changed: the mail for participants no longer lists the e-mail addresses of the others
 - removed: files that no page used (old updater, tar library, examples of PEAR Calendar, old tests)
 
-<h5>2.5.0 Alpha  [2023-04-08]</h5>  Dev: Xoops 2.5.11, PHP 8.0
-<hr>
-- moved to sematic versioning (goffy)
-- fixed html problems (goffy)
-- fixed problems with option params - made them required as they are always provided (goffy)
-- fixed smarty default errors (goffy)
-
-<h5>2.40 RC 3  [2020-07-09]</h5>  Dev: Xoops 2.5.11, PHP 7.4.7
+<h5>2.40 RC 4  [2020-11-12]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.12, PHP 8.0 RC-4
 <hr>
 - add missing templates (mage/mamba)
 
-<h5>2.40 RC 2  [2020-07-08]</h5>  Dev: Xoops 2.5.11, PHP 7.4.7
+<h5>2.40 RC 3  [2020-07-09]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.10, PHP 8.0 Beta 3
+<hr>
+- add missing templates (mage/mamba)
+
+<h5>2.40 RC 2  [2020-07-08]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.10, PHP 8.0 Beta 3
 <hr>
 - template names (mage/mamba)
 - test data permissions (mage/mamba + goffy)

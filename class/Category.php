@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,12 +15,9 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
-
-
 
 // require_once __DIR__ . '/ExtcalPersistableObjectHandler.php';
 //require_once __DIR__ . '/perm.php';
@@ -31,7 +28,13 @@ namespace XoopsModules\Extcal;
  */
 class Category extends \XoopsObject
 {
-    public $externalKey = [];
+    private $cat_id;
+    private $cat_name;
+    private $cat_desc;
+    private $cat_color;
+    private $cat_weight;
+    private $cat_icone;
+    public  $externalKey = [];
 
     /**
      * Category constructor.

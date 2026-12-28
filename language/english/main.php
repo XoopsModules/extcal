@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 require_once XOOPS_ROOT_PATH . '/language/' . $GLOBALS['xoopsConfig']['language'] . '/calendar.php';
 define('_MD_CLEAR_CRITERIA', 'clear criteria');

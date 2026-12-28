@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,18 +12,15 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
- * @author       JJDai <http://xoops.kiolo.com>
+ * @author       JJDai <https://xoops.kiolo.com>
  */
 //----------------------------------------------------
 class Extcal_2_21
 {
     //----------------------------------------------------
-
     /**
-     * @param \XoopsModule $module
      * @param              $options
      */
     public function __construct(\XoopsModule $module, $options)
@@ -33,7 +30,7 @@ class Extcal_2_21
         // Create eXtcal upload directory if don't exist
         $dir = XOOPS_ROOT_PATH . '/uploads/extcal';
         if (!is_dir($dir)) {
-            if (!mkdir($dir) && !is_dir($dir)) {
+            if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
                 throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
             }
 
@@ -48,6 +45,5 @@ class Extcal_2_21
                . "` (`eventnotmember_id` INT(11) NOT NULL AUTO_INCREMENT,`event_id` INT(11) NOT NULL DEFAULT '0',`uid` INT(11) NOT NULL DEFAULT '0',PRIMARY KEY  (`eventnotmember_id`),UNIQUE KEY `eventnotmember` (`event_id`,`uid`)) COMMENT='eXtcal By Zoullou' ;";
         $xoopsDB->query($sql);
     }
-
     //-----------------------------------------------------------------
 }   // fin de la classe

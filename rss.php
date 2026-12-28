@@ -1,69 +1,50 @@
-<?php
+<?php declare(strict_types=1);
 
-use XoopsModules\Extcal\{
-    Helper,
-    EventHandler
-};
+/*
+ * You may not change or alter any portion of this comment or credits
+ * of supporting developers from this source code or any supporting source code
+ * which is considered copyrighted (c) material of the original comment or credit authors.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 
-require_once __DIR__ . '/header.php';
+/**
+ * The next events as RSS
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ */
+
+use Xmf\Request;
+use XoopsModules\Extcal\{Agenda, Helper};
+
+require_once __DIR__ . '/preloads/autoloader.php';
 require_once __DIR__ . '/include/constantes.php';
-
 require_once XOOPS_ROOT_PATH . '/class/template.php';
-
-error_reporting(0);
 $GLOBALS['xoopsLogger']->activated = false;
-global $xoopsConfig;
 
-/** @var Helper $helper */
 $helper = Helper::getInstance();
-/** @var EventHandler $eventHandler */
-$eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
-
-$cat = \Xmf\Request::getInt('cat', 0, 'GET');
-
-if (function_exists('mb_http_output')) {
-    mb_http_output('pass');
+$cat    = Request::getInt('cat', 0, 'GET');
+$plain  = static fn(string $text): string => htmlspecialchars(html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES | ENT_XML1, 'UTF-8');
+$tpl    = new \XoopsTpl();
+$tpl->assign([
+    'channel_title'     => $plain((string)$GLOBALS['xoopsConfig']['sitename']),
+    'channel_link'      => XOOPS_URL . '/',
+    'channel_desc'      => $plain((string)$GLOBALS['xoopsConfig']['slogan']),
+    'channel_lastbuild' => gmdate('r'),
+    'channel_language'  => _LANGCODE,
+    'image_url'         => XOOPS_URL . '/modules/extcal/assets/images/logoModule.png',
+]);
+$events = (new Agenda($helper))->between(time(), strtotime('+1 year'), $cat ? [$cat] : [], 0, true);
+foreach (array_slice($events, 0, max(1, (int)$helper->getConfig('rss_nb_event'))) as $event) {
+    $tpl->append('items', [
+        'title'       => $plain($event['title']),
+        'link'        => $plain($event['url']),
+        'pubdate'     => gmdate('r', $event['start']),
+        'description' => $plain($event['text']),
+    ]);
 }
-
-header('Content-Type:text/xml; charset=utf-8');
-$tpl          = new \XoopsTpl();
-$tpl->caching = 0;
-$tpl->xoops_setCacheTime($helper->getConfig('rss_cache_time') * _EXTCAL_TS_MINUTE);
-// one copy for each category and each set of groups
-$groups = $xoopsUser ? $xoopsUser->getGroups() : [XOOPS_GROUP_ANONYMOUS];
-sort($groups);
-$cacheId = 'extcal_rss|' . $cat . '|' . implode('-', array_map('intval', $groups));
-if (!$tpl->isCached('db:extcal_rss.tpl', $cacheId)) {
-    $events = $eventHandler->getUpcommingEvent($helper->getConfig('rss_nb_event'), $cat);
-    if (is_array($events)) {
-        $tempSitemap = htmlspecialchars($xoopsConfig['sitename'], ENT_QUOTES);
-        $tpl->assign('channel_title', xoops_utf8_encode($tempSitemap));
-        $tpl->assign('channel_link', XOOPS_URL . '/');
-        $tempSlogan = htmlspecialchars($xoopsConfig['slogan'], ENT_QUOTES);
-        $tpl->assign('channel_desc', xoops_utf8_encode($tempSlogan));
-        $tpl->assign('channel_lastbuild', formatTimestamp(time(), 'rss'));
-        $tpl->assign('channel_webmaster', $xoopsConfig['adminmail']);
-        $tpl->assign('channel_editor', $xoopsConfig['adminmail']);
-        $tpl->assign('channel_category', 'Event');
-        $tpl->assign('channel_generator', 'XOOPS');
-        $tpl->assign('channel_language', _LANGCODE);
-        $tpl->assign('image_url', XOOPS_URL . '/modules/extcal/assets/images/logoModule.png');
-        $tpl->assign('image_width', 92);
-        $tpl->assign('image_height', 52);
-        foreach ($events as $event) {
-            $tempTitle = htmlspecialchars($event->getVar('event_title'), ENT_QUOTES);
-            $tempDesc = htmlspecialchars($event->getVar('event_desc'), ENT_QUOTES);
-                $tpl->append(
-                'items',
-                [
-                    'title'       => xoops_utf8_encode($tempTitle),
-                    'link'        => XOOPS_URL . '/modules/extcal/event.php?event=' . $event->getVar('event_id'),
-                    'guid'        => XOOPS_URL . '/modules/extcal/event.php?event=' . $event->getVar('event_id'),
-                    'pubdate'     => formatTimestamp($event->getVar('event_start'), 'rss'),
-                    'description' => xoops_utf8_encode($tempDesc),
-                ]
-            );
-        }
-    }
-}
-$tpl->display('db:extcal_rss.tpl', $cacheId);
+header('Content-Type: application/rss+xml; charset=utf-8');
+$tpl->display('db:extcal_rss.tpl');

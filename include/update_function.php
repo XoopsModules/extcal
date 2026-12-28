@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,7 +12,6 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
@@ -20,14 +19,13 @@
 use XoopsModules\Extcal\Helper;
 
 /**
- * @param \XoopsModule $xoopsModule
- * @param null        $previousVersion
+ * @param null $previousVersion
  *
  * @return bool
  */
 function xoops_module_update_extcal(\XoopsModule $xoopsModule, $previousVersion = null)
 {
-    $helper = Helper::getInstance();
+    $helper     = Helper::getInstance();
     $newVersion = $helper->getModule()->getVar('version') * 100;
     if ($newVersion == $previousVersion) {
         return true;
@@ -39,13 +37,17 @@ function xoops_module_update_extcal(\XoopsModule $xoopsModule, $previousVersion 
 
     $dir = XOOPS_ROOT_PATH . '/uploads/extcal';
     if (!is_dir($dir)) {
-        mkdir($dir, 0777);
+        if (!mkdir($dir, 0777) && !is_dir($dir)) {
+            throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
+        }
         copy($indexFile, $dir . '/index.html');
     }
 
     $dir = XOOPS_ROOT_PATH . '/uploads/extcal/location';
     if (!is_dir($dir)) {
-        mkdir($dir, 0777);
+        if (!mkdir($dir, 0777) && !is_dir($dir)) {
+            throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
+        }
         copy($indexFile, $dir . '/index.html');
     }
     //------------------------------------------------------------

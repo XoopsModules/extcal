@@ -1,6 +1,6 @@
-<?php
+<?php declare(strict_types=1);
 
-require_once dirname(dirname(__DIR__)) . '/include/constantes.php';
+require_once \dirname(__DIR__, 2) . '/include/constantes.php';
 define('_MI_EXTCAL_NAME', 'eXtCal');
 define('_MI_EXTCAL_ABOUT', 'About');
 define('_MI_EXTCAL_AFTER', 'After');
@@ -41,16 +41,16 @@ define('_MI_EXTCAL_DISP_PAST_E_CAL_DESC', '');
 define('_MI_EXTCAL_DISP_PAST_E_LIST', 'Display past event (List view)');
 define('_MI_EXTCAL_DISP_PAST_E_LIST_DESC', '');
 define('_MI_EXTCAL_EB_DATE_PATTERN', 'Event: Block date pattern');
-define('_MI_EXTCAL_EB_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_EB_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_EB_DATE_PATTERN_VALUE', _SHORTDATESTRING);
 define('_MI_EXTCAL_ED_DATE_PATTERN', 'Event: Day view date pattern');
-define('_MI_EXTCAL_ED_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_ED_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_ED_DATE_PATTERN_VALUE', _SHORTDATESTRING);
 define('_MI_EXTCAL_EE_DATE_PATTERN', 'Event: Event view date pattern');
-define('_MI_EXTCAL_EE_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
-define('_MI_EXTCAL_EE_DATE_PATTERN_VALUE', "l dS \of F Y h:i A");
+define('_MI_EXTCAL_EE_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_EE_DATE_PATTERN_VALUE', 'l dS \of F Y h:i A');
 define('_MI_EXTCAL_EM_DATE_PATTERN', 'Event : Month view date pattern');
-define('_MI_EXTCAL_EM_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_EM_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_EM_DATE_PATTERN_VALUE', _SHORTDATESTRING);
 define('_MI_EXTCAL_EMAIL_MODE', 'Email Format');
 define('_MI_EXTCAL_EMAIL_MODE_DESC', 'Select Email Format that you want to use');
@@ -63,10 +63,10 @@ define('_MI_EXTCAL_EVENT', 'Event');
 define('_MI_EXTCAL_EVENT_NOTIFY', 'Event');
 define('_MI_EXTCAL_EVENT_NOTIFYDSC', 'Event notification');
 define('_MI_EXTCAL_EW_DATE_PATTERN', 'Event : Week view date pattern');
-define('_MI_EXTCAL_EW_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_EW_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_EW_DATE_PATTERN_VALUE', _SHORTDATESTRING);
 define('_MI_EXTCAL_EY_DATE_PATTERN', 'Event : Year view date pattern');
-define('_MI_EXTCAL_EY_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_EY_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_EY_DATE_PATTERN_VALUE', _SHORTDATESTRING);
 define('_MI_EXTCAL_FILE_EXTENTION', 'Allowed file type');
 define('_MI_EXTCAL_FILE_EXTENTION_DESC', 'Select file type who will be allowed to be attached to an event');
@@ -95,7 +95,7 @@ define('_MI_EXTCAL_NB_YEARS_AFTER_DESC', 'Selected years list: Define the last y
 define('_MI_EXTCAL_NB_YEARS_BEFORE', 'List: Number of years before');
 define('_MI_EXTCAL_NB_YEARS_BEFORE_DESC', 'Selected years list: Define the first year to show.');
 define('_MI_EXTCAL_ND_DATE_PATTERN', 'Navigation: Day view date pattern');
-define('_MI_EXTCAL_ND_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_ND_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_ND_DATE_PATTERN_VALUE', 'l j F Y');
 define('_MI_EXTCAL_NEW_EVENT_CAT_NOTIFY', 'New event');
 define('_MI_EXTCAL_NEW_EVENT_CAT_NOTIFYCAP', 'Notify me when a new event is posted in this category');
@@ -110,16 +110,14 @@ define('_MI_EXTCAL_NEW_EVENT_PENDING_NOTIFYCAP', 'Notify me when a new event is 
 define('_MI_EXTCAL_NEW_EVENT_PENDING_NOTIFYDSC', 'Receive notification when a new event is submitted without approve');
 define('_MI_EXTCAL_NEW_EVENT_PENDING_NOTIFYSBJ', '[{X_SITENAME}] {X_MODULE} auto-notify : New event submitted without approve');
 define('_MI_EXTCAL_NM_DATE_PATTERN', 'Navigation: Month view date pattern');
-define('_MI_EXTCAL_NM_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_NM_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_NM_DATE_PATTERN_VALUE', 'F Y');
 define('_MI_EXTCAL_NOTIFICATIONS', 'Notifications');
 define('_MI_EXTCAL_NW_DATE_PATTERN', 'Navigation: Week view date pattern');
-define('_MI_EXTCAL_NW_DATE_PATTERN_DESC', 'See the Date format on http://www.php.net/manual/en/function.date.php');
+define('_MI_EXTCAL_NW_DATE_PATTERN_DESC', 'See the Date format on https://www.php.net/manual/en/function.date.php');
 define('_MI_EXTCAL_NW_DATE_PATTERN_VALUE', 'j F Y');
 define('_MI_EXTCAL_OFFSET_MINICAL', 'Month of minical');
 define('_MI_EXTCAL_OFFSET_MINICAL_DESC', 'Month to show from current month. 0=current month,1=next month, ...');
-define('_MI_EXTCAL_PEAR_PATH', 'PEAR Library');
-define('_MI_EXTCAL_PEAR_PATH_DESC', 'Physical path to the library (Leave blank if you do not know)');
 define('_MI_EXTCAL_PERMISSIONS', 'Permission');
 define('_MI_EXTCAL_PRUNING', 'Pruning');
 define('_MI_EXTCAL_RSS_CACHE_TIME', 'RSS cache time');
@@ -129,7 +127,7 @@ define('_MI_EXTCAL_RSS_NB_EVENT_DESC', 'Number of event displayed on RSS pages')
 define('_MI_EXTCAL_SHOW_ID', 'Show ID');
 define('_MI_EXTCAL_SHOW_ID_DESC', 'Yes: show the ID in tooltips and  the toolstip text<br>No: Do not show the ID');
 define('_MI_EXTCAL_SHOW_INFOBULLE', 'Tooltips');
-define('_MI_EXTCAL_SHOW_INFOBULLE_DESC', "yes : In the views 'agenda-day' and 'agenda-week' display a tooltip with more informations<br>no : Display the text of the 'title' attribut");
+define('_MI_EXTCAL_SHOW_INFOBULLE_DESC', "yes : In the views 'agenda-day' and 'agenda-week' display a tooltip with more information<br>no : Display the text of the 'title' attribut");
 define('_MI_EXTCAL_SORT_ORDER', 'Event Order');
 define('_MI_EXTCAL_SORT_ORDER_DESC', 'Event order on list view (Start date)');
 define('_MI_EXTCAL_START_PAGE', 'Module home page');
@@ -184,12 +182,12 @@ define('_MI_EXTCAL_EDITOR_USER', 'Editor to use (user):');
 define('_MI_EXTCAL_EDITOR_USER_DESC', "Select the editor to use for user side. If you have a 'simple' install (e.g you use only XOOPS core editor class, provided in the standard xoops core package), then you can just select DHTML and Compact");
 
 //Help
-define('_MI_EXTCAL_DIRNAME', basename(dirname(dirname(__DIR__))));
+define('_MI_EXTCAL_DIRNAME', basename(dirname(__DIR__, 2)));
 define('_MI_EXTCAL_HELP_HEADER', __DIR__ . '/help/helpheader.tpl');
 define('_MI_EXTCAL_BACK_2_ADMIN', 'Back to Administration of ');
 define('_MI_EXTCAL_OVERVIEW', 'Overview');
 
-//help multi-page
+//help multipage
 define('_MI_EXTCAL_DISCLAIMER', 'Disclaimer');
 define('_MI_EXTCAL_LICENSE', 'License');
 define('_MI_EXTCAL_SUPPORT', 'Support');

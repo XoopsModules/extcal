@@ -1,250 +1,68 @@
-<?php
+<?php declare(strict_types=1);
 
-use XoopsModules\Extcal\{Helper,
-    Utility,
-    CategoryHandler,
-    EventHandler
-};
+/*
+ * You may not change or alter any portion of this comment or credits
+ * of supporting developers from this source code or any supporting source code
+ * which is considered copyrighted (c) material of the original comment or credit authors.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/**
+ * Search events by words, category and time
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ */
+
 use Xmf\Request;
+use XoopsModules\Extcal\{Agenda, Helper};
 
 require_once __DIR__ . '/include/constantes.php';
-$params                                  = ['view' => _EXTCAL_NAV_SEARCH, 'file' => _EXTCAL_FILE_SEARCH];
-$GLOBALS['xoopsOption']['template_main'] = "extcal_view_{$params['view']}.tpl";
+$GLOBALS['xoopsOption']['template_main'] = 'extcal_search_page.tpl';
 require_once __DIR__ . '/header.php';
 
-global $xoopsUser, $xoopsTpl;
-
-/** @var CategoryHandler $categoryHandler */
-/** @var EventHandler $eventHandler */
-/** @var Helper $helper */
 $helper = Helper::getInstance();
+$agenda = new Agenda($helper);
+$words  = mb_substr(trim(Request::getString('q', '', 'GET')), 0, 80);
+$cat    = Request::getInt('cat', 0, 'GET');
+$valid  = static fn(string $date, string $default): string => preg_match('/^(19|20)\d\d-\d\d-\d\d$/', $date) && strtotime($date) ? $date : $default;
+$from   = $valid(Request::getString('from', '', 'GET'), date('Y-m-d'));
+$to     = $valid(Request::getString('to', '', 'GET'), date('Y-m-d', strtotime('+1 year')));
+$end    = min(strtotime('+1 day', strtotime($to)) - 1, strtotime('+10 years', strtotime($from)));
 
-$recurEventsArray = [];
-//needed to save the state of the form, so we don't show on the first time the list of available events
-$num_tries = Request::getInt('num_tries', -1, 'POST') + 1;
-
-/* ========================================================================== */
-/***************************************************************/
-/*  ajout des elements de recherche                            */
-/***************************************************************/
-$searchExp = Request::getString('searchExp', '', 'POST');
-$andor     = Request::getString('andor', '', 'POST');
-$year      = Request::getInt('year', date('Y'), 'POST');
-$month     = Request::getInt('month', date('n'), 'POST');
-$day       = Request::getInt('day', 0, 'POST');
-$cat       = Request::getInt('cat', 0, 'POST');
-$orderby1  = Request::getString('orderby1', 'cat_name ASC', 'POST');
-$orderby2  = Request::getString('orderby2', 'event_title ASC', 'POST');
-$orderby3  = Request::getString('orderby3', '', 'POST');
-/* ========================================================================== */
-
-//$orderby = isset($_GET['orderby']) ? (int)($_GET['orderby']) : 0;
-
-//---------------------------------------------------------------
-$search              = [];
-$exp                 = new \XoopsFormText(_MD_EXTCAL_EXPRESSION, 'searchExp', 80, 80, $searchExp);
-$search['searchExp'] = $exp->render();
-$search['andor']     = Utility::getListAndOr('andor', '', $andor)->render();
-//$search['year']  = getListYears($year,$helper->getConfig('agenda_nb_years_before'),$helper->getConfig('agenda_nb_years_after'), true)->render();
-$search['year']  = getListYears($year, 2, 5, true)->render();
-$search['month'] = getListMonths($month, true)->render();
-$search['day']   = getListDays($day, true)->render();
-
-//$search['cat']   = implode('', getCheckeCategories());
-$search['cat'] = Utility::getListCategories($cat, true, 'cat')->render();
-
-$search['orderby1'] = Utility::getListOrderBy('orderby1', '', $orderby1, false)->render();
-$search['orderby2'] = Utility::getListOrderBy('orderby2', '', $orderby2, true)->render();
-$search['orderby3'] = Utility::getListOrderBy('orderby3', '', $orderby3, true)->render();
-
-//echoArray($search,true);
-$xoopsTpl->assign('search', $search);
-/***************************************************************/
-
-// $form = new \XoopsSimpleForm('', 'navigSelectBox', $params['file'], 'get');
-// // $form->addElement(getListYears($year,$helper->getConfig('agenda_nb_years_before'),$helper->getConfig('agenda_nb_years_after'), true));
-// // $form->addElement(getListMonths($month, rtue));
-// $form->addElement(getListCategories($cat));
-// $form->addElement(Utility::getListOrderBy($orderby));
-//
-// $form->addElement( new \XoopsFormText(_MD_EXTCAL_SEARCH_EXP, 'searchExp', 80, 80, $searchExp));
-//
-// $form->addElement( new \XoopsFormButton("", "", _SEND, "submit"));
-//
-// // Assigning the form to the template
-// $form->assign($xoopsTpl);
-
-// Retriving events
-//echoArray($_GET, false);
-$orderBy = [
-    $orderby1,
-    $orderby2,
-    $orderby3,
-];
-$userId  = 0;
-$user    = '';
-//get all events for the date
-$events = $eventHandler->getSearchEvent2($year, $month, $day, $cat, $searchExp, $andor, $orderBy, $userId, $user);
-
-$eventHandler->serverTimeToUserTimes($events);
-
-// Formating date
-$eventHandler->formatEventsDate($events, $helper->getConfig('event_date_year'));
-
-// Treatment for recurring event
-// no month or no year chosen: the whole year, this year
-$searchYear = $year > 0 ? $year : (int)date('Y');
-$startMonth = mktime(0, 0, 0, $month > 0 ? $month : 1, 1, $searchYear);
-$endMonth   = mktime(23, 59, 59, $month > 0 ? $month + 1 : 13, 0, $searchYear);
-
-//$startMonth = mktime(0, 0, 0, 1, 1, 2011);
-//$endMonth   = mktime(23, 59, 59, 12, 31, 2011);
-
-//echo "Start & End Month ===><br>{$startMonth}<br>{$endMonth}<br>";
-
-$eventsArray = [];
-foreach ($events as $event) {
-    if (!$event['event_isrecur']) {
-        // Formating date
-        $eventHandler->formatEventDate($event, $helper->getConfig('event_date_week'));
-        $eventsArray[] = $event;
-    } else {
-        $recurEvents = $eventHandler->getRecurEventToDisplay($event, $startMonth, $endMonth);
-
-        // Formating date
-        $eventHandler->formatEventsDate($recurEvents, $helper->getConfig('event_date_week'));
-        //$eventsArray = array_merge($eventsArray, $recurEvents);
+$needed = preg_split('/\s+/u', mb_strtolower($words), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+$found  = [];
+foreach ($agenda->between(strtotime($from), $end, $cat ? [$cat] : []) as $event) {
+    $text = mb_strtolower($event['title'] . ' ' . $event['text'] . ' ' . $event['place'] . ' ' . $event['category']);
+    foreach ($needed as $word) {
+        if (!str_contains($text, $word)) {
+            continue 2;
+        }
     }
+    $found[] = $event;
 }
-
-$criteria = new \CriteriaCompo();
-$criteria->add(new \Criteria('event_isrecur', 1));
-$criteria->add(new \Criteria('event_approved', 1));
-$eventHandler->addCatPermCriteria($criteria, $xoopsUser);
-
-if ($cat > 0) {
-    $criteria->add(new \Criteria('cat_id', $cat));
+$rows = [];
+foreach (array_slice($found, 0, 100) as $event) {
+    $rows[] = [
+        'title'    => htmlspecialchars($event['title'], ENT_QUOTES),
+        'url'      => htmlspecialchars($event['url'], ENT_QUOTES),
+        'date'     => $timeHandler->getFormatedDate($helper->getConfig('event_date_event'), $event['start']),
+        'place'    => htmlspecialchars($event['place'], ENT_QUOTES),
+        'category' => htmlspecialchars($event['category'], ENT_QUOTES),
+        'color'    => $event['color'],
+    ];
 }
-
-//$criteria =  new \Criteria('event_isrecur', 1);
-
-$recurrents = $eventHandler->getAllEvents($criteria, false);
-//$categoryHandler = xoops_getModuleHandler(_EXTCAL_CLS_CAT, _EXTCAL_MODULE);
-$categoryHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_CAT);
-
-//=========================================
-foreach ($recurrents as $h => $hValue) {
-    //    $recurEvents = $eventHandler->getRecurEventToDisplay($event, $startMonth, $endMonth);
-    $recurEvents = $eventHandler->getRecurEventToDisplay($recurrents[$h], $startMonth, $endMonth);
-
-    $categoryObject = $categoryHandler->getCat($recurrents[$h]['cat_id']);
-
-    //    echo '------------ CATEGORY OBJECT ----------------------------';
-    //    var_dump($categoryObject);
-    //
-    //    $recurEvents['cat']['cat_name']        = $categoryObject->vars['cat_name']['value'];
-    //    $recurEvents['cat']['cat_color']       = $categoryObject->vars['cat_color']['value'];
-    //    $recurEvents['cat']['cat_light_color'] = Utility::getLighterColor($categoryObject->vars['cat_color']['value'], _EXTCAL_INFOBULLE_RGB_MIN, _EXTCAL_INFOBULLE_RGB_MAX);
-
-    // Formating date
-    $eventHandler->formatEventsDate($recurEvents, $helper->getConfig('event_date_week'));
-    foreach ($recurEvents as $val) {
-        $val['cat']['cat_name']        = $categoryObject->vars['cat_name']['value'];
-        $val['cat']['cat_color']       = $categoryObject->vars['cat_color']['value'];
-        $val['cat']['cat_light_color'] = Utility::getLighterColor($categoryObject->vars['cat_color']['value'], _EXTCAL_INFOBULLE_RGB_MIN, _EXTCAL_INFOBULLE_RGB_MAX);
-        $recurEventsArray[]            = $val;
-    }
-}
-
-$eventsArray = array_merge($eventsArray, $recurEventsArray);
-
-// Sort event array by event start
-//usort($eventsArray, "orderEvents");
-//echoArray($eventsArray,false);
-
-// Assigning events to the template
-$xoopsTpl->assign('evenements_trouves', sprintf(_MD_EXTCAL_EVENTS_FOUND, count($eventsArray)));
-$xoopsTpl->assign('events', $eventsArray);
-
-// Retriving categories and  Assigning categories to the template
-$cats = $categoryHandler->objectToArray($categoryHandler->getAllCat($xoopsUser));
-$xoopsTpl->assign('cats', $cats);
-
-// Making navig data
-// $monthCalObj = new Calendar_Month_Weekdays($year, $month);
-// $pMonthCalObj = $monthCalObj->prevMonth('object');
-// $nMonthCalObj = $monthCalObj->nextMonth('object');
-// $navig = array('prev' => array('uri' => 'year=' . $pMonthCalObj->thisYear()
-//                                       . '&amp;month=' . $pMonthCalObj->thisMonth(),
-//                                'name' => $timeHandler->getFormatedDate($helper->getConfig('nav_date_month'), $pMonthCalObj->getTimestamp())),
-//               'this' => array( 'uri'  => 'year=' . $monthCalObj->thisYear()
-//                                        . '&amp;month=' . $monthCalObj->thisMonth(),
-//                                'name' => $timeHandler->getFormatedDate($helper->getConfig('nav_date_month'), $monthCalObj->getTimestamp())    ),
-//               'next'  => array('uri' => 'year=' . $nMonthCalObj->thisYear()
-//                                       . '&amp;month=' . $nMonthCalObj->thisMonth(),
-//                                'name' => $timeHandler->getFormatedDate($helper->getConfig('nav_date_month'), $nMonthCalObj->getTimestamp())    )
-//               );
-//
-// // Title of the page
-// $xoopsTpl->assign('xoops_pagetitle', $helper->getModule()->getVar('name') . ' ' .
-//                                      $navig['this']['name']
-// );
-//
-// // Assigning navig data to the template
-// $xoopsTpl->assign('navig', $navig);
-
-//Display tooltip
-$xoopsTpl->assign('showInfoBulle', $helper->getConfig('showInfoBulle'));
-$xoopsTpl->assign('showId', $helper->getConfig('showId'));
-
-// Assigning current form navig data to the template
-$xoopsTpl->assign('selectedCat', $cat);
-$xoopsTpl->assign('year', $year);
-$xoopsTpl->assign('month', $month);
-
-$xoopsTpl->assign('num_tries', $num_tries);
-
-//---------------------------------------------------------------
-if ($xoopsUser) {
-    $xoopsTpl->assign('isAdmin', $xoopsUser->isAdmin());
-    $canEdit = false;
-    /* todo
-        $canEdit
-            =
-            $permHandler->isAllowed($xoopsUser, 'extcal_cat_edit', $event['cat']['cat_id'])
-                && $xoopsUser->getVar('uid') == $event['user']['uid'];
-        $xoopsTpl->assign('canEdit', $canEdit);
-    */
-} else {
-    $xoopsTpl->assign('isAdmin', false);
-    $xoopsTpl->assign('canEdit', false);
-}
-
-//---------------------------------------------------------------
-$xoopsTpl->assign('params', $params);
-$tNavBar = getNavBarTabs($params['view']);
-$xoopsTpl->assign('tNavBar', $tNavBar);
-$xoopsTpl->assign('list_position', -1);
-// echoArray($tNavBar,true);
-//---------------------------------------------------------------
-
-//mb missing for xBootstrap templates by Angelo
-$lang = [
-    'start'      => _MD_EXTCAL_START,
-    'end'        => _MD_EXTCAL_END,
-    'calmonth'   => _MD_EXTCAL_NAV_CALMONTH,
-    'calweek'    => _MD_EXTCAL_NAV_CALWEEK,
-    'year'       => _MD_EXTCAL_NAV_YEAR,
-    'month'      => _MD_EXTCAL_NAV_MONTH,
-    'week'       => _MD_EXTCAL_NAV_WEEK,
-    'day'        => _MD_EXTCAL_NAV_DAY,
-    'agendaweek' => _MD_EXTCAL_NAV_AGENDA_WEEK,
-    'agendaday'  => _MD_EXTCAL_NAV_AGENDA_DAY,
-    'search'     => _MD_EXTCAL_NAV_SEARCH,
-    'newevent'   => _MD_EXTCAL_NAV_NEW_EVENT,
-];
-// Assigning language data to the template
-$xoopsTpl->assign('lang', $lang);
-$xoopsTpl->assign('view', 'search');
-
+$xoopsTpl->assign('words', htmlspecialchars($words, ENT_QUOTES));
+$xoopsTpl->assign('from', $from);
+$xoopsTpl->assign('to', $to);
+$xoopsTpl->assign('cat', $cat);
+$xoopsTpl->assign('categories', $agenda->categories());
+$xoopsTpl->assign('events', $rows);
+$xoopsTpl->assign('found', sprintf(_MD_EXTCAL_EVENTS_FOUND, count($found)));
+$xoopsTpl->assign('tNavBar', getNavBarTabs(_EXTCAL_NAV_SEARCH));
+$xoopsTpl->assign('xoops_pagetitle', _MD_EXTCAL_NAV_SEARCH);
+$xoTheme->addStylesheet('modules/extcal/assets/css/extcal.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';

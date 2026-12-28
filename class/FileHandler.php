@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -12,15 +12,13 @@ namespace XoopsModules\Extcal;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
-
-
 
 // // require_once __DIR__ . '/ExtcalPersistableObjectHandler.php';
 require_once XOOPS_ROOT_PATH . '/class/uploader.php';
@@ -30,12 +28,9 @@ require_once XOOPS_ROOT_PATH . '/class/uploader.php';
  */
 class FileHandler extends ExtcalPersistableObjectHandler
 {
-    /** kinds of files that are never accepted, also when an old setting lists them */
-    const NEVER = ['asc', 'bin', 'class', 'csh', 'css', 'dcr', 'dir', 'dll', 'dtd', 'dxr', 'ent', 'exe', 'htm', 'html', 'js', 'php', 'php3', 'php5', 'phtml', 'sgm', 'sgml', 'sh', 'smi', 'smil', 'so', 'spl', 'svg', 'swf', 'tcl', 'xht', 'xhtml', 'xml', 'xsl'];
+    /** Kinds of files a web server or a browser could run; they are refused even when an old setting allows them. */
+    public const NEVER = ['asc', 'bin', 'class', 'csh', 'css', 'dcr', 'dir', 'dll', 'dtd', 'dxr', 'ent', 'exe', 'htm', 'html', 'js', 'php', 'php3', 'php5', 'phtml', 'sgm', 'sgml', 'sh', 'smi', 'smil', 'so', 'spl', 'swf', 'tcl', 'xht', 'xhtml', 'xsl'];
 
-    /**
-     * @param \XoopsDatabase|null $db
-     */
     public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
@@ -51,18 +46,16 @@ class FileHandler extends ExtcalPersistableObjectHandler
      */
     public function createFile($eventId)
     {
-        $userId = $GLOBALS['xoopsUser'] ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
+        $userId = ($GLOBALS['xoopsUser'] ?? null) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
 
         $allowedMimeType = [];
         $mimeType        = require XOOPS_ROOT_PATH . '/include/mimetypes.inc.php';
         $extensions      = \array_diff((array)Helper::getInstance()->getConfig('allowed_file_extention'), self::NEVER);
         foreach ($extensions as $fileExt) {
-            if (isset($mimeType[$fileExt])) {
-                $allowedMimeType[] = $mimeType[$fileExt];
-            }
+            $allowedMimeType[] = ($mimeType[$fileExt] ?? null);
         }
-        $extension = \mb_strtolower(\pathinfo((string)($_FILES['event_file']['name'] ?? ''), \PATHINFO_EXTENSION));
-        if (!$allowedMimeType || !\in_array($extension, $extensions, true)) {
+        $extension = \strtolower(\pathinfo((string)($_FILES['event_file']['name'] ?? ''), \PATHINFO_EXTENSION));
+        if (!\in_array($extension, $extensions, true)) {
             return false;
         }
 
@@ -96,7 +89,7 @@ class FileHandler extends ExtcalPersistableObjectHandler
     /**
      * @param $file
      */
-    public function deleteFile($file)
+    public function deleteFile($file): void
     {
         $this->_deleteFile($file);
         $this->deleteById($file->getVar('file_id'));
@@ -119,12 +112,13 @@ class FileHandler extends ExtcalPersistableObjectHandler
     /**
      * @param $eventId
      */
-    public function updateEventFile($eventId)
+    public function updateEventFile($eventId): void
     {
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria('file_approved', 1));
         $criteria->add(new \Criteria('event_id', $eventId));
 
+        // one box gives a number, several give a list
         $keep = \array_filter(\array_map('intval', (array)($_POST['filetokeep'] ?? [])));
         if ($keep) {
             $criteria->add(new \Criteria('file_id', '(' . \implode(',', $keep) . ')', 'NOT IN'));
@@ -149,7 +143,7 @@ class FileHandler extends ExtcalPersistableObjectHandler
     /**
      * @param $files
      */
-    public function formatFilesSize(&$files)
+    public function formatFilesSize(&$files): void
     {
         foreach ($files as $i => $iValue) {
             $this->formatFileSize($files[$i]);
@@ -159,7 +153,7 @@ class FileHandler extends ExtcalPersistableObjectHandler
     /**
      * @param $file
      */
-    public function formatFileSize(&$file)
+    public function formatFileSize(&$file): void
     {
         if ($file['file_size'] > 1000) {
             $file['formated_file_size'] = \round($file['file_size'] / 1000) . 'kb';
@@ -171,7 +165,7 @@ class FileHandler extends ExtcalPersistableObjectHandler
     /**
      * @param $file
      */
-    public function _deleteFile($file)
+    public function _deleteFile($file): void
     {
         if (\is_file(XOOPS_ROOT_PATH . '/uploads/extcal/' . $file->getVar('file_name'))) {
             \unlink(XOOPS_ROOT_PATH . '/uploads/extcal/' . $file->getVar('file_name'));

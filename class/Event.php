@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -15,12 +15,9 @@ namespace XoopsModules\Extcal;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
-
-
 
 // require_once __DIR__ . '/ExtcalPersistableObjectHandler.php';
 //require_once __DIR__ . '/perm.php';
@@ -35,7 +32,33 @@ require_once \dirname(__DIR__) . '/include/constantes.php';
  */
 class Event extends \XoopsObject
 {
-    public $externalKey = [];
+    private $event_id;
+    private $cat_id;
+    private $event_title;
+    private $event_desc;
+    private $event_organisateur;
+    private $event_contact;
+    private $event_url;
+    private $event_email;
+    private $event_address;
+    private $event_approved;
+    private $event_start;
+    private $event_end;
+    private $event_submitter;
+    private $event_submitdate;
+    private $event_nbmember;
+    private $event_isrecur;
+    private $event_recur_rules;
+    private $event_recur_start;
+    private $event_recur_end;
+    private $dohtml;
+    private $event_picture1;
+    private $event_picture2;
+    //private $event_price ;
+    private $event_price;
+    private $event_location;
+    private $event_icone;
+    public  $externalKey = [];
 
     public function __construct()
     {

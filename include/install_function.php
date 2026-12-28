@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @param \XoopsModule $xoopsModule
@@ -9,7 +9,6 @@
 use XoopsModules\Extcal\Helper;
 
 /**
- * @param \XoopsModule $xoopsModule
  * @return bool
  */
 function xoops_module_install_extcal(\XoopsModule $xoopsModule)
@@ -17,8 +16,12 @@ function xoops_module_install_extcal(\XoopsModule $xoopsModule)
     // Create eXtCal upload directory
     $dir = XOOPS_ROOT_PATH . '/uploads/extcal';
     if (!is_dir($dir)) {
-        mkdir($dir);
-        mkdir($dir . '/location');
+        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+            throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
+        }
+        if (!mkdir($concurrentDirectory = $dir . '/location') && !is_dir($concurrentDirectory)) {
+            throw new \RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
+        }
 
         // Copy index.html files on uploads folders
         $indexFile = __DIR__ . '/index.html';
@@ -28,10 +31,11 @@ function xoops_module_install_extcal(\XoopsModule $xoopsModule)
 
     $helper = Helper::getInstance();
 
-    $moduleId               = $xoopsModule->getVar('mid');
+    $moduleId = $xoopsModule->getVar('mid');
     /** @var \XoopsGroupPermHandler $grouppermHandler */
     $grouppermHandler = xoops_getHandler('groupperm');
-    $configHandler          = xoops_getHandler('config');
+    /** @var \XoopsConfigHandler $configHandler */
+    $configHandler = xoops_getHandler('config');
 
     /*
      * Default public category permission mask

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal\Form;
 
@@ -15,7 +15,6 @@ namespace XoopsModules\Extcal\Form;
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
@@ -53,7 +52,7 @@ class FormRRuleCheckBox extends \XoopsFormCheckBox
                 $ret .= '</tr><tr>';
             }
             $ret .= "<td><input type='checkbox' name='" . $this->getName() . "' value='" . $value . "'";
-            if (\count($this->getValue()) > 0 && \in_array($value, $this->getValue())) {
+            if (\in_array((string)$value, \array_map('strval', (array)$this->getValue()), true)) {
                 $ret .= ' checked';
             }
             $ret .= $this->getExtra() . '>' . $name . "</td>\n";

@@ -1,9 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 // @author      Gregory Mage (Aka Mage)
 //***************************************************************************************
 define('_AM_EXTCAL_CONFIG', 'Configurations');
 define('_AM_EXTCAL_EVENTS_DELETED', 'Events deleted successfully.');
-define('_AM_EXTCAL_PEAR_PATH', 'PEAR Library');
 define('_AM_EXTCAL_RECURRENT', 'Recurrent');
 define('_AM_EXTCAL_START_RULES', 'Rules');
 define('_AM_EXTCAL_WEIGHT', 'Weight');
@@ -29,7 +28,7 @@ define('_AM_EXTCAL_APPROVED', 'Approved');
 define('_AM_EXTCAL_APPROVED_EVENT', 'Approve event');
 define('_AM_EXTCAL_AUTO_APPROVE', 'Auto-approve submitted event');
 define('_AM_EXTCAL_AUTOAPPROVE_PERMISSION', 'Auto-approve permission');
-define('_AM_EXTCAL_AUTOAPPROVE_PERMISSION_DESC', "Select categories that each group needn\'t approve for submitted event");
+define('_AM_EXTCAL_AUTOAPPROVE_PERMISSION_DESC', 'Select categories where the events of a group appear without approval');
 define('_AM_EXTCAL_CAN_EDIT', 'Can edit');
 define('_AM_EXTCAL_CAN_SUBMIT', 'Can submit');
 define('_AM_EXTCAL_CAN_VIEW', 'Can view');
@@ -54,7 +53,7 @@ define('_AM_EXTCAL_DOWN_DONE', 'Downloading done. Click here to install files');
 define('_AM_EXTCAL_EDIT_CATEGORY', 'Edit category');
 define('_AM_EXTCAL_EDIT_OR_DELETE_CATEGORY', 'Edit or Delete category');
 define('_AM_EXTCAL_EDIT_PERMISSION', 'Edit permission');
-define('_AM_EXTCAL_EDIT_PERMISSION_DESC', 'Select categories where each group is allowed to edit there own event');
+define('_AM_EXTCAL_EDIT_PERMISSION_DESC', 'Select categories where each group is allowed to edit its own events');
 define('_AM_EXTCAL_ERREUR_NO_LOCATION', 'There is no location in the database');
 define('_AM_EXTCAL_LOCATION', 'Venue');
 define('_AM_EXTCAL_LOCATION_FORM_ACTION', 'Action');
@@ -92,7 +91,7 @@ define('_AM_EXTCAL_LG_FILE_DONT_EXIST', "Language files don\'t exist in reposito
 define('_AM_EXTCAL_MD_FILE_DONT_EXIST', "Module files don\'t exist on repository :<br><b>Server : </b>%s<br><b>File : </b>%s");
 define('_AM_EXTCAL_MD_FILE_DONT_EXIST_SHORT', "Module files don't exist");
 define('_AM_EXTCAL_MODULE_ADMIN_SUMMARY', 'eXtCal Administration Summary');
-define('_AM_EXTCAL_MULTIUPLOADS_NOT_OK', "The multiuploads component is not installed.<br><br><a href='http://xoops.kiolo.com/modules/mydownloads/'>Download here the multiuploads component</a><br><br>and install it in the folder 'class/xoopsform/'");
+define('_AM_EXTCAL_MULTIUPLOADS_NOT_OK', "The multiuploads component is not installed.<br><br><a href='https://xoops.kiolo.com/modules/mydownloads/'>Download here the multiuploads component</a><br><br>and install it in the folder 'class/xoopsform/'");
 define('_AM_EXTCAL_NAME', 'Name');
 define('_AM_EXTCAL_NOPERMSSET', 'Permission cannot be set: There are no Categories created yet! Please create a Category first.');
 define('_AM_EXTCAL_PENDING', 'Pending');
@@ -105,7 +104,7 @@ define('_AM_EXTCAL_PUBLIC_PERM_MASK_INFO', "You can set here the default mask pe
 define('_AM_EXTCAL_REDIRECT_DELOK', 'successfully deleted');
 define('_AM_EXTCAL_START_DATE', 'Start Date');
 define('_AM_EXTCAL_SUBMIT_PERMISSION', 'Submit permission');
-define('_AM_EXTCAL_SUBMIT_PERMISSION_DESC', 'Select categories that each group is allowed to submit');
+define('_AM_EXTCAL_SUBMIT_PERMISSION_DESC', 'Select categories where each group is allowed to submit events');
 define('_AM_EXTCAL_SUBMITTED_EVENT', 'Submitted Event');
 define('_AM_EXTCAL_TITLE', 'Title');
 define('_AM_EXTCAL_UPDATE', 'Update module');
@@ -149,7 +148,6 @@ define('_AM_EXTCAL_FROM_EMAIL', '');
 define('_AM_EXTCAL_SEND_NOTIFICATION_SUBJECT', '');
 define('_AM_EXTCAL_SEND_NOTIFICATION_BODY', '');
 
-
 //Index
 define('AM_EXTCAL_STATISTICS', 'Extcal statistics');
 define('AM_EXTCAL_THEREARE_EXTCAL_CAT', "<span class='bold'>%s</span> Categories in the database");
@@ -161,3 +159,19 @@ define('AM_EXTCAL_THEREARE_EXTCAL_LOCATION', "<span class='bold'>%s</span> Locat
 
 //2.40
 define('_AM_EXTCAL_UPDATE_VERSION', 'Update to version: '); //mise à jour version :
+
+// Used by the code, but defined nowhere before 2026-12-26. TODO: check the wording
+defined('_AM_BLOCKTAG1') || define('_AM_BLOCKTAG1', '%s will print %s');
+defined('_AM_NOTSELNG') || define('_AM_NOTSELNG', "'%s' is not selected");
+// 3.0
+define('_AM_EXTCAL_PERM_ADMINS', '%s: these groups administer the module, so they have every right in every category, whatever is set below.');
+define('_AM_EXTCAL_PERM_ALL_CATEGORIES', 'All categories');
+define('_AM_EXTCAL_PERM_ALL_DESC', 'Pick a right, then tick which groups have it in each category. The other rights work only where a group may also view the category. All sections are saved together.');
+define('_AM_EXTCAL_PERM_AUTOAPPROVE', 'Auto-approve');
+define('_AM_EXTCAL_PERM_EDIT', 'Edit own events');
+define('_AM_EXTCAL_PERM_NEW_CATEGORIES', 'Default for new categories');
+define('_AM_EXTCAL_PERM_NEW_DESC', 'A new category starts with these rights. Categories that exist already do not change.');
+define('_AM_EXTCAL_PERM_ONE_DESC', 'All rights in this category. The other rights work only for groups that may also view it. Guests cannot edit, because their events have no owner.');
+define('_AM_EXTCAL_PERM_SELECT', 'Category');
+define('_AM_EXTCAL_PERM_SUBMIT', 'Submit');
+define('_AM_EXTCAL_PERM_VIEW', 'View');

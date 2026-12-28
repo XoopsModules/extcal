@@ -24,7 +24,7 @@ CREATE TABLE `extcal_event` (
   `event_end`           INT(11)      NOT NULL DEFAULT '0',
   `event_submitter`     INT(11)      NOT NULL DEFAULT '0',
   `event_submitdate`    INT(11)      NOT NULL DEFAULT '0',
-  `event_nbmember`      TINYINT(4)   NOT NULL DEFAULT '0',
+  `event_nbmember`      INT(11)      NOT NULL DEFAULT '0',
   `event_isrecur`       TINYINT(1)   NOT NULL,
   `event_recur_rules`   VARCHAR(255) NOT NULL,
   `event_recur_start`   INT(11)      NOT NULL,

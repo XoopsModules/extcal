@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,43 +12,49 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
+use Xmf\Module\Admin;
 use XoopsModules\Extcal\{
-    Helper,
-    Utility,
     CategoryHandler,
     EventHandler,
-    EventmemberHandler,
     EventNotMemberHandler,
+    EventmemberHandler,
     FileHandler,
-    LocationHandler    
+    Helper,
+    LocationHandler,
+    Utility
 };
 
-require_once dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
-require_once $GLOBALS['xoops']->path('www/class/xoopsformloader.php');
-require_once dirname(__DIR__) . '/include/constantes.php';
-
-require_once dirname(__DIR__) . '/preloads/autoloader.php';
-
-$moduleDirName = basename(dirname(__DIR__));
-$moduleDirNameUpper = mb_strtoupper($moduleDirName);
-
 /** @var Helper $helper */
+/** @var CategoryHandler $categoryHandler */
+/** @var EventHandler $eventHandler */
+/** @var EventmemberHandler $eventmemberHandler */
+/** @var EventNotMemberHandler $eventNotMemberHandler */
+/** @var FileHandler $fileHandler */
+/** @var LocationHandler $locationHandler */
+require \dirname(__DIR__, 3) . '/include/cp_header.php';
+require_once $GLOBALS['xoops']->path('www/class/xoopsformloader.php');
+require_once \dirname(__DIR__) . '/include/constantes.php';
+
+require_once \dirname(__DIR__) . '/preloads/autoloader.php';
+
+$moduleDirName      = \basename(\dirname(__DIR__));
+$moduleDirNameUpper = \mb_strtoupper($moduleDirName);
+
 $helper = Helper::getInstance();
 /** @var Xmf\Module\Admin $adminObject */
-$adminObject = \Xmf\Module\Admin::getInstance();
+$adminObject = Admin::getInstance();
 $utility     = new Utility();
 
-require_once dirname(__DIR__) . '/include/common.php';
+require_once \dirname(__DIR__) . '/include/common.php';
 
-$adminObject = \Xmf\Module\Admin::getInstance();
+$adminObject = Admin::getInstance();
 
-$pathIcon16    = \Xmf\Module\Admin::iconUrl('', 16);
-$pathIcon32    = \Xmf\Module\Admin::iconUrl('', 32);
+$pathIcon16    = Admin::iconUrl('', '16');
+$pathIcon32    = Admin::iconUrl('', '32');
 $pathModIcon32 = $helper->getModule()->getInfo('modicons32');
 
 // Load language files
@@ -57,7 +63,6 @@ $helper->loadLanguage('modinfo');
 $helper->loadLanguage('main');
 $helper->loadLanguage('common');
 
-
 $myts = \MyTextSanitizer::getInstance();
 
 if (!isset($GLOBALS['xoopsTpl']) || !($GLOBALS['xoopsTpl'] instanceof \XoopsTpl)) {
@@ -65,15 +70,20 @@ if (!isset($GLOBALS['xoopsTpl']) || !($GLOBALS['xoopsTpl'] instanceof \XoopsTpl)
     $xoopsTpl = new \XoopsTpl();
 }
 
-/** @var CategoryHandler $categoryHandler */
-$categoryHandler = $helper->getHandler(_EXTCAL_CLN_CAT);
-/** @var EventHandler $eventHandler */
-$eventHandler = $helper->getHandler(_EXTCAL_CLN_EVENT);
-/** @var EventmemberHandler $eventmemberHandler */
-$eventmemberHandler = $helper->getHandler(_EXTCAL_CLN_MEMBER);
-/** @var EventNotMemberHandler $eventNotMemberHandler */
+$categoryHandler       = $helper->getHandler(_EXTCAL_CLN_CAT);
+$eventHandler          = $helper->getHandler(_EXTCAL_CLN_EVENT);
+$eventmemberHandler    = $helper->getHandler(_EXTCAL_CLN_MEMBER);
 $eventNotMemberHandler = $helper->getHandler(_EXTCAL_CLN_NOT_MEMBER);
-/** @var FileHandler $fileHandler */
-$fileHandler     = $helper->getHandler(_EXTCAL_CLN_FILE);
-/** @var LocationHandler $locationHandler */
-$locationHandler = $helper->getHandler(_EXTCAL_CLN_LOCATION);
+$fileHandler           = $helper->getHandler(_EXTCAL_CLN_FILE);
+$locationHandler       = $helper->getHandler(_EXTCAL_CLN_LOCATION);
+
+// The shared administration of ModuleTools
+if (!class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class)) {
+    redirect_header(XOOPS_URL . '/admin.php', 5, 'ModuleTools 1.12.0 or later is required.');
+}
+$workspaceHelper = \Xmf\Module\Helper::getHelper(basename(dirname(__DIR__)));
+$workspaceUser   = $GLOBALS['xoopsUser'] ?? null;
+if (!$workspaceUser instanceof \XoopsUser || !\Xoops\ModuleTools\Admin\Workspace::canAdminister($workspaceHelper->getModule(), $workspaceUser)) {
+    redirect_header(XOOPS_URL . '/user.php', 3, _NOPERM);
+}
+$moduleWorkspace = new \Xoops\ModuleTools\Admin\ModuleWorkspace($workspaceHelper, $workspaceUser, (require __DIR__ . '/workspace.php')['pages']);

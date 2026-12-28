@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,18 +12,15 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
- * @author       JJDai <http://xoops.kiolo.com>
+ * @author       JJDai <https://xoops.kiolo.com>
  */
 //----------------------------------------------------
 class Extcal_2_15
 {
     //----------------------------------------------------
-
     /**
-     * @param \XoopsModule $module
      * @param              $options
      */
     public function __construct(\XoopsModule $module, $options)
@@ -58,6 +55,5 @@ class Extcal_2_15
                . "` (`file_id` INT(11) NOT NULL AUTO_INCREMENT,`file_name` VARCHAR(255) NOT NULL,`file_nicename` VARCHAR(255) NOT NULL,`file_mimetype` VARCHAR(255) NOT NULL,`file_size` INT(11) NOT NULL,`file_download` INT(11) NOT NULL,`file_date` INT(11) NOT NULL,`file_approved` TINYINT(1) NOT NULL,`event_id` INT(11) NOT NULL,`uid` INT(11) NOT NULL,PRIMARY KEY  (`file_id`)) COMMENT='eXtcal By Zoullou' ;";
         $xoopsDB->query($sql);
     }
-
     //-----------------------------------------------------------------
 }   // fin de la classe

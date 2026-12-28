@@ -1,4 +1,5 @@
-<?php
+<?php declare(strict_types=1);
+
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -10,16 +11,13 @@
  */
 
 /**
- * @copyright    {@link https://xoops.org/ XOOPS Project}
- * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
- * @author       XOOPS Development Team,
+ * An address of version 2; the form is in view_new-event.php now
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  */
 
-// The form is on one page for new events and for changes
 use Xmf\Request;
 
-require_once dirname(dirname(__DIR__)) . '/mainfile.php';
-$action = 'clone' === Request::getCmd('action', 'edit', 'GET') ? 'clone' : 'edit';
-header('Location: ' . XOOPS_URL . '/modules/extcal/view_new-event.php?event=' . Request::getInt('event', 0, 'GET') . '&action=' . $action);
-exit;
+require_once __DIR__ . '/include/constantes.php';
+header('Location: view_new-event.php?' . http_build_query(['event' => Request::getInt('event', 0, 'GET'), 'action' => Request::getCmd('action', 'edit', 'GET')]), true, 301);

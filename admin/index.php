@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,30 +12,27 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
+use Xmf\Request;
 use XoopsModules\Extcal\{
-    Helper,
     Common,
+    Common\TestdataButtons,
+    Helper,
     Utility
 };
-
-
-require_once __DIR__ . '/admin_header.php';
-// Display Admin header
-xoops_cp_header();
 
 /** @var Xmf\Module\Admin $adminObject */
 /** @var Utility $utility */
 /** @var Helper $helper */
+require_once __DIR__ . '/admin_header.php';
+// Display Admin header
+$moduleWorkspace->header();
 
-$helper = Helper::getInstance();
+$helper       = Helper::getInstance();
 $configurator = new Common\Configurator();
-
-
 
 //foreach (array_keys($configurator['uploadFolders']) as $i) {
 //    $utility::createFolder($configurator['uploadFolders'][$i]);
@@ -82,49 +79,21 @@ $adminObject->addInfoBoxLine(sprintf(AM_EXTCAL_THEREARE_EXTCAL_FILE, $countFile)
 // InfoBox extcal_location
 $adminObject->addInfoBoxLine(sprintf(AM_EXTCAL_THEREARE_EXTCAL_LOCATION, $countLocation));
 // Render Index
-$adminObject->displayNavigation(basename(__FILE__));
+$moduleWorkspace->navigation($adminObject, basename(__FILE__));
 
 //check for latest release
 //$newRelease = $utility::checkVerModule($helper);
-//if (!empty($newRelease)) {
-//    $adminObject->addItemButton($newRelease[0], $newRelease[1], 'download', 'style="color : Red"');
+//if (null !== $newRelease) {
+//    $adminObject->addItemButton($newRelease[0], $newRelease[1], 'download', 'style="color : var(--danger, Red)"');
 //}
-
-//------------- Test Data ----------------------------
-
-if ($helper->getConfig('displaySampleButton')) {
-    $yamlFile            = dirname(__DIR__) . '/config/admin.yml';
-    $config              = loadAdminConfig($yamlFile);
-    $displaySampleButton = $config['displaySampleButton'];
-
-    if (1 == $displaySampleButton) {
-    xoops_loadLanguage('admin/modulesadmin', 'system');
-    require_once dirname(__DIR__) . '/testdata/index.php';
-
-        $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'ADD_SAMPLEDATA'), '__DIR__ . /../../testdata/index.php?op=load', 'add');
-        $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA'), '__DIR__ . /../../testdata/index.php?op=save', 'add');
-        //    $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA'), '__DIR__ . /../../testdata/index.php?op=exportschema', 'add');
-        $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'HIDE_SAMPLEDATA_BUTTONS'), '?op=hide_buttons', 'delete');
-    } else {
-        $adminObject->addItemButton(constant('CO_' . $moduleDirNameUpper . '_' . 'SHOW_SAMPLEDATA_BUTTONS'), '?op=show_buttons', 'add');
-        $displaySampleButton = $config['displaySampleButton'];
-    }
-    $adminObject->displayButton('left', '');
-}
-
-//------------- End Test Data ----------------------------
-
-$adminObject->displayIndex();
-
-
 
 //***************************************************************************************
 $pendingEvent = $eventHandler->objectToArray($eventHandler->getPendingEvent(), ['cat_id']);
 $eventHandler->formatEventsDate($pendingEvent, _SHORTDATESTRING);
 
-echo '<fieldset><legend style="font-weight:bold; color:#990000;">' . _AM_EXTCAL_PENDING_EVENT . '</legend>';
-echo '<fieldset><legend style="font-weight:bold; color:#0A3760;">' . _AM_EXTCAL_INFORMATION . '</legend>';
-echo '<img src=' . $pathIcon16 . '/on.png>&nbsp;&nbsp;'._AM_EXTCAL_INFO_APPROVE_PENDING_EVENT.'<br>';
+echo '<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">' . _AM_EXTCAL_PENDING_EVENT . '</legend>';
+echo '<fieldset><legend style="font-weight:bold; color:var(--primary, #0A3760);">' . _AM_EXTCAL_INFORMATION . '</legend>';
+echo '<img src=' . $pathIcon16 . '/on.png>&nbsp;&nbsp;' . _AM_EXTCAL_INFO_APPROVE_PENDING_EVENT . '<br>';
 echo '<img src=' . $pathIcon16 . '/edit.png>&nbsp;&nbsp;' . _AM_EXTCAL_INFO_EDIT_PENDING_EVENT . '<br>';
 echo '<img src=' . $pathIcon16 . '/delete.png>&nbsp;&nbsp;' . _AM_EXTCAL_INFO_DELETE_PENDING_EVENT . '<br>';
 echo '</fieldset><br>';
@@ -142,11 +111,7 @@ if (count($pendingEvent) > 0) {
     foreach ($pendingEvent as $event) {
         $class = (0 == ++$i % 2) ? 'even' : 'odd';
         echo '<tr style="text-align:center;" class="' . $class . '">';
-        echo '<td>';
-        if (isset($event['cat']['cat_name'])) {
-            echo $event['cat']['cat_name'];
-        }
-        echo '</td>';
+        echo '<td>' . $event['cat']['cat_name'] . '</td>';
         echo '<td>' . $event['event_title'] . '</td>';
         echo '<td>' . $event['formated_event_start'] . '</td>';
         echo '<td style="width:10%; text-align:center;">';
@@ -162,51 +127,24 @@ if (count($pendingEvent) > 0) {
 
 echo '</table></fieldset><br>';
 
-
-
-
-/**
- * @param $yamlFile
- * @return array|bool
- */
-function loadAdminConfig($yamlFile)
-{
-    $config = \Xmf\Yaml::readWrapped($yamlFile); // work with phpmyadmin YAML dumps
-    return $config;
+//------------- Test Data Buttons ----------------------------
+if ($helper->getConfig('displaySampleButton')) {
+    TestdataButtons::loadButtonConfig($adminObject, $helper);
+    $adminObject->displayButton('left', '');
 }
-
-/**
- * @param $yamlFile
- */
-function hideButtons($yamlFile)
-{
-    $app['displaySampleButton'] = 0;
-    \Xmf\Yaml::save($app, $yamlFile);
-    redirect_header('index.php', 0, '');
-}
-
-/**
- * @param $yamlFile
- */
-function showButtons($yamlFile)
-{
-    $app['displaySampleButton'] = 1;
-    \Xmf\Yaml::save($app, $yamlFile);
-    redirect_header('index.php', 0, '');
-}
-
-$op = \Xmf\Request::getString('op', 0, 'GET');
-
+$op = Request::getString('op', 0, 'GET');
 switch ($op) {
     case 'hide_buttons':
-        hideButtons($yamlFile);
+        TestdataButtons::hideButtons($helper);
         break;
     case 'show_buttons':
-        showButtons($yamlFile);
+        TestdataButtons::showButtons($helper);
         break;
 }
+//------------- End Test Data Buttons ----------------------------
 
+$adminObject->displayIndex();
 echo $utility::getServerStats();
 
-require __DIR__ . '/admin_footer.php';
-
+//codeDump(__FILE__);
+require_once __DIR__ . '/admin_footer.php';

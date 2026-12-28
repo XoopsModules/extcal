@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,32 +12,28 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
-use Xmf\Request;
 use Xmf\Module\Admin;
+use Xmf\Request;
 use XoopsModules\Extcal\{
     Helper,
-    LocationHandler,
-    Utility
+    LocationHandler
 };
 
 // Include xoops admin header
 require_once __DIR__ . '/admin_header.php';
-// require_once  dirname(__DIR__) . '/class/ExtcalPersistableObjectHandler.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/kernel/module.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/xoopsformloader.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/tree.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/xoopslists.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/pagenav.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/xoopsform/grouppermform.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/uploader.php';
-require_once dirname(__DIR__) . '/include/constantes.php';
-
-
+// require_once  \dirname(__DIR__) . '/class/ExtcalPersistableObjectHandler.php';
+require_once \dirname(__DIR__, 3) . '/kernel/module.php';
+require_once \dirname(__DIR__, 3) . '/class/xoopsformloader.php';
+require_once \dirname(__DIR__, 3) . '/class/tree.php';
+require_once \dirname(__DIR__, 3) . '/class/xoopslists.php';
+require_once \dirname(__DIR__, 3) . '/class/pagenav.php';
+require_once \dirname(__DIR__, 3) . '/class/xoopsform/grouppermform.php';
+require_once \dirname(__DIR__, 3) . '/class/uploader.php';
+require_once \dirname(__DIR__) . '/include/constantes.php';
 
 if ($xoopsUser) {
     $xoopsModule = \XoopsModule::getByDirname('extcal');
@@ -57,11 +53,11 @@ $myts = \MyTextSanitizer::getInstance();
 //appel des class
 $locationHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_LOCATION);
 
-xoops_cp_header();
+$moduleWorkspace->header();
 
 $op = 'liste';
 if (Request::hasVar('op', 'REQUEST')) {
-    $op = Request::getCmd('op', 'liste');
+    $op = $_REQUEST['op'];
 }
 
 //appel du menu admin
@@ -79,20 +75,20 @@ switch ($op) {
         // @author   JJDAI
         //***************************************************************************************
         $adminObject = Admin::getInstance();
-        $adminObject->displayNavigation(basename(__FILE__));
+        $moduleWorkspace->navigation($adminObject, basename(__FILE__));
         //***************************************************************************************
 
         $criteria = new \CriteriaCompo();
         if (Request::hasVar('limit', 'REQUEST')) {
-            $limit = max(1, Request::getInt('limit', 10));
-            $criteria->setLimit($limit);
+            $criteria->setLimit($_REQUEST['limit']);
+            $limit = $_REQUEST['limit'];
         } else {
             $criteria->setLimit(10);
             $limit = 10;
         }
         if (Request::hasVar('start', 'REQUEST')) {
-            $start = max(0, Request::getInt('start', 0));
-            $criteria->setStart($start);
+            $criteria->setStart($_REQUEST['start']);
+            $start = $_REQUEST['start'];
         } else {
             $criteria->setStart(0);
             $start = 0;
@@ -157,18 +153,22 @@ switch ($op) {
                 redirect_header('location.php', 1, _AM_EXTCAL_REDIRECT_DELOK);
             }
         } else {
-            xoops_confirm([
+            xoops_confirm(
+                [
                     'ok'          => 1,
                     'location_id' => Request::getInt('location_id', 0),
                     'op'          => 'delete_location',
-                          ], $_SERVER['REQUEST_URI'], _AM_EXTCAL_LOCATION_SURDEL . '<br>');
+                ],
+                $_SERVER['REQUEST_URI'],
+                _AM_EXTCAL_LOCATION_SURDEL . '<br>'
+            );
         }
         break;
     case 'edit_location':
         // @author   JJDAI
         //***************************************************************************************
         $adminObject = Admin::getInstance();
-        $adminObject->displayNavigation(basename(__FILE__));
+        $moduleWorkspace->navigation($adminObject, basename(__FILE__));
         //***************************************************************************************
         //Adisplay of the download creation form
         $obj  = $locationHandler->get(Request::getInt('location_id', 0));
@@ -184,21 +184,21 @@ switch ($op) {
             $obj = $locationHandler->create();
         }
 
-        $obj->setVar('nom', $_POST['nom'] ?? '');
-        $obj->setVar('description', $_POST['description'] ?? '');
-        $obj->setVar('categorie', $_POST['categorie'] ?? '');
-        $obj->setVar('adresse', $_POST['adresse'] ?? '');
-        $obj->setVar('adresse2', $_POST['adresse2'] ?? '');
-        $obj->setVar('cp', $_POST['cp'] ?? '');
-        $obj->setVar('ville', $_POST['ville'] ?? '');
-        $obj->setVar('tel_fixe', $_POST['tel_fixe'] ?? '');
-        $obj->setVar('tel_portable', $_POST['tel_portable'] ?? '');
-        $obj->setVar('mail', $_POST['mail'] ?? '');
-        $obj->setVar('site', $_POST['site'] ?? '');
-        $obj->setVar('horaires', $_POST['horaires'] ?? '');
-        $obj->setVar('divers', $_POST['divers'] ?? '');
-        $obj->setVar('tarifs', $_POST['tarifs'] ?? '');
-        $obj->setVar('map', $_POST['map'] ?? '');
+        $obj->setVar('nom', $_REQUEST['nom']);
+        $obj->setVar('description', $_REQUEST['description']);
+        $obj->setVar('categorie', $_REQUEST['categorie']);
+        $obj->setVar('adresse', $_REQUEST['adresse']);
+        $obj->setVar('adresse2', $_REQUEST['adresse2']);
+        $obj->setVar('cp', $_REQUEST['cp']);
+        $obj->setVar('ville', $_REQUEST['ville']);
+        $obj->setVar('tel_fixe', $_REQUEST['tel_fixe']);
+        $obj->setVar('tel_portable', $_REQUEST['tel_portable']);
+        $obj->setVar('mail', $_REQUEST['mail']);
+        $obj->setVar('site', $_REQUEST['site']);
+        $obj->setVar('horaires', $_REQUEST['horaires']);
+        $obj->setVar('divers', $_REQUEST['divers']);
+        $obj->setVar('tarifs', $_REQUEST['tarifs']);
+        $obj->setVar('map', $_REQUEST['map']);
 
         //Logo
         $uploaddir_location = XOOPS_ROOT_PATH . '/uploads/extcal/location/';
@@ -207,13 +207,19 @@ switch ($op) {
         $delimg = @$_REQUEST['delimg'];
         $delimg = isset($delimg) ? (int)$delimg : 0;
         if (0 == $delimg && !empty($_REQUEST['xoops_upload_file'][0])) {
-            $upload = new \XoopsMediaUploader($uploaddir_location, [
-                'image/gif',
-                'image/jpeg',
-                'image/pjpeg',
-                'image/x-png',
-                'image/png',
-            ], 3145728, null, null);
+            $upload = new \XoopsMediaUploader(
+                $uploaddir_location,
+                [
+                    'image/gif',
+                    'image/jpeg',
+                    'image/pjpeg',
+                    'image/x-png',
+                    'image/png',
+                ],
+                3145728,
+                null,
+                null
+            );
             if ($upload->fetchMedia($_REQUEST['xoops_upload_file'][0])) {
                 $upload->setPrefix('location_');
                 $upload->fetchMedia($_REQUEST['xoops_upload_file'][0]);
@@ -223,24 +229,25 @@ switch ($op) {
                 } else {
                     $logo = $upload->getSavedFileName();
                 }
-            } else {
-                $logo = Utility::uploadedPictureName(Request::getString('file', ''), 'location_');
+            } elseif (!empty($_REQUEST['file'])) {
+                $logo = Request::getString('file', '');
             }
         } else {
             $logo         = '';
-            $old          = Utility::uploadedPictureName(Request::getString('file', ''), 'location_');
-            if (1 === $delimg && '' !== $old && is_file($uploaddir_location . $old)) {
-                unlink($uploaddir_location . $old);
+            $url_location = XOOPS_ROOT_PATH . '/uploads/extcal/location/' . Request::getString('file', '');
+            if (\is_file($url_location)) {
+                chmod($url_location, 0777);
+                unlink($url_location);
             }
         }
-        $obj->setVar('logo', $logo);
+        $obj->setVar('logo', ($logo ?? null));
 
         if ($locationHandler->insert($obj)) {
         }
 
-        //require_once  dirname(__DIR__) . "/include/forms.php";
+        //require_once  \dirname(__DIR__) . "/include/forms.php";
         echo $obj->getHtmlErrors();
-        $form = $obj->getForm(false, 0);
+        $form = $obj->getForm(false);
         //echo "<hr>exit <<<<<<<<<<<<<<<<<<<<";exit;
         redirect_header('location.php', 2, _AM_EXTCAL_FORMOK);
 

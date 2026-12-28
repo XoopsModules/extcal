@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Extcal;
 
@@ -6,12 +6,11 @@ use XoopsModules\Extcal\{
     Helper
 };
 
-
-
 require_once XOOPS_ROOT_PATH . '/language/' . $GLOBALS['xoopsConfig']['language'] . '/calendar.php';
 
 $moduleDirName = \basename(\dirname(__DIR__));
 Helper::getInstance()->loadLanguage('main');
+Helper::getInstance()->loadLanguage('calendar');
 
 /**
  * Class Time.
@@ -177,7 +176,7 @@ class Time
             mb_substr(_CAL_SATURDAY, 0, 3) . ' ',
         ];
 
-        return \preg_replace($patterns, $replacements, \date($format, $timestamp));
+        return \preg_replace($patterns, $replacements, \date($format, (int)$timestamp));
     }
 
     /**
@@ -213,7 +212,7 @@ class Time
                 \array_shift($eventOptions);
                 $day = '';
                 foreach ($eventOptions as $option) {
-                    $day .= ' ' . $daysName[$option] . ', ';
+                    $day .= ' ' . ($daysName[$option] ?? '') . ', ';
                 }
                 $ret = \sprintf(\_MD_EXTCAL_RR_WEEKLY, $day, $interval);
 
@@ -264,7 +263,7 @@ class Time
                     return \sprintf(\_MD_EXTCAL_RR_MONTHLY, mb_substr($eventOptions[2], 2), $interval);
                 }
 
-                return \sprintf(\_MD_EXTCAL_RR_MONTHLY, $monthDays[$eventOptions[2]], $interval);
+                return \sprintf(\_MD_EXTCAL_RR_MONTHLY, ($monthDays[$eventOptions[2]] ?? ''), $interval);
                 break;
             case 'yearly':
 
@@ -328,7 +327,7 @@ class Time
                 \array_shift($eventOptions);
                 $month = '';
                 foreach ($eventOptions as $option) {
-                    $month .= ' ' . $monthName[$option] . ', ';
+                    $month .= ' ' . ($monthName[$option] ?? '') . ', ';
                 }
                 $dayString = $day;
                 if (\array_key_exists($day, $monthDays)) {

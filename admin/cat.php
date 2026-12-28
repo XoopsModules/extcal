@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -12,11 +12,11 @@
 /**
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
- * @package      extcal
  * @since
  * @author       XOOPS Development Team,
  */
 
+use Xmf\Module\Admin;
 use Xmf\Request;
 use XoopsModules\Extcal\{
     CategoryHandler,
@@ -26,16 +26,15 @@ use XoopsModules\Extcal\{
 const CONFIRM = 'confirm';
 
 require_once __DIR__ . '/admin_header.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/xoopsformloader.php';
-require_once dirname(__DIR__) . '/include/constantes.php';
+require_once \dirname(__DIR__, 3) . '/class/xoopsformloader.php';
+require_once \dirname(__DIR__) . '/include/constantes.php';
 
 global $xoopsUser, $xoopsTpl;
 
 /** @var CategoryHandler $categoryHandler */
-
 $op = 'list';
 if (Request::hasVar('op', 'GET')) {
-    $op     = Request::getCmd('op', 'list');
+    $op    = Request::getCmd('op', 'list');
     $catId = Request::getInt('cat_id', 0);
 }
 
@@ -87,7 +86,7 @@ switch ($op) {
 
         break;
     case 'new':
-        xoops_cp_header();
+        $moduleWorkspace->header();
 
         // $categoryHandler = xoops_getModuleHandler(_EXTCAL_CLS_CAT, _EXTCAL_MODULE);
         //$cat        = $categoryHandler->getCat($catId, true);
@@ -98,7 +97,7 @@ switch ($op) {
         $form->addElement(new \XoopsFormText(_AM_EXTCAL_WEIGHT, 'cat_weight', 30, 5, 0), false);
         $form->addElement(new \XoopsFormColorPicker(_AM_EXTCAL_COLOR, 'cat_color', '#FF0000'));
 
-        $file_path = dirname(__DIR__) . '/assets/css/images';
+        $file_path = \dirname(__DIR__) . '/assets/css/images';
         $tf        = \XoopsLists::getImgListAsArray($file_path);
         array_unshift($tf, _MD_EXTCAL_NONE);
         //$xfIcones = new \XoopsFormSelect(_AM_EXTCAL_ICONE, "cat_icone", $cat->getVar('cat_icone'), '');
@@ -113,22 +112,22 @@ switch ($op) {
         require_once __DIR__ . '/admin_footer.php';
         break;
     case 'edit':
-        xoops_cp_header();
+
 
         if (isset($catId) && 0 != $catId) {
+            $moduleWorkspace->header();
             $cat = $categoryHandler->getCat($catId, true);
-        }
+
         //            $cat = $categoryHandler->getCat($catId, true);
 
-        echo '<fieldset><legend style="font-weight:bold; color:#990000;">' . _AM_EXTCAL_EDIT_CATEGORY . '</legend>';
-        /** @var \XoopsThemeForm $form */
+        echo '<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">' . _AM_EXTCAL_EDIT_CATEGORY . '</legend>';
         $form = new \XoopsThemeForm(_AM_EXTCAL_ADD_CATEGORY, 'add_cat', 'cat.php?op=enreg', 'post', true);
         $form->addElement(new \XoopsFormText(_AM_EXTCAL_NAME, 'cat_name', 30, 255, $cat->getVar('cat_name')), true);
         $form->addElement(new \XoopsFormDhtmlTextArea(_AM_EXTCAL_DESCRIPTION, 'cat_desc', $cat->getVar('cat_desc')), false);
         $form->addElement(new \XoopsFormText(_AM_EXTCAL_WEIGHT, 'cat_weight', 30, 5, $cat->getVar('cat_weight')), false);
         $form->addElement(new \XoopsFormColorPicker(_AM_EXTCAL_COLOR, 'cat_color', '#' . $cat->getVar('cat_color')));
 
-        $file_path = dirname(__DIR__) . '/assets/css/images';
+        $file_path = \dirname(__DIR__) . '/assets/css/images';
         $tf        = \XoopsLists::getImgListAsArray($file_path);
         array_unshift($tf, _MD_EXTCAL_NONE);
         $xfIcones = new \XoopsFormSelect(_AM_EXTCAL_ICONE, 'cat_icone', $cat->getVar('cat_icone'), '');
@@ -141,25 +140,27 @@ switch ($op) {
 
         echo '</fieldset>';
 
-        xoops_cp_footer();
+        $moduleWorkspace->footer();
+        } else {
+            redirect_header('cat.php', 3, 'Category ID not set', false);
+        }
         break;
     case 'delete':
         if (!isset($confirm)) {
-            xoops_cp_header();
+            $moduleWorkspace->header();
             $hiddens = [
                 'cat_id'      => $catId,
                 'form_delete' => '',
-                CONFIRM     => 1,
+                CONFIRM       => 1,
             ];
             xoops_confirm($hiddens, 'cat.php?op=delete', _AM_EXTCAL_CONFIRM_DELETE_CAT, _DELETE, 'cat.php');
 
-            xoops_cp_footer();
-        } else if (1 == $confirm) {
-            if (!$GLOBALS['xoopsSecurity']->check()) {
-                redirect_header('cat.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+            $moduleWorkspace->footer();
+        } else {
+            if (1 == $confirm) {
+                $categoryHandler->deleteCategory($catId);
+                redirect_header('cat.php', 3, _AM_EXTCAL_CAT_DELETED, false);
             }
-            $categoryHandler->deleteCategory($catId);
-            redirect_header('cat.php', 3, _AM_EXTCAL_CAT_DELETED, false);
         }
         break;
     //     case 'modify':
@@ -170,7 +171,7 @@ switch ($op) {
     //             // $categoryHandler = xoops_getModuleHandler(_EXTCAL_CLS_CAT, _EXTCAL_MODULE);
     //             $cat = $categoryHandler->getCat($catId, true);
     //
-    //             echo'<fieldset><legend style="font-weight:bold; color:#990000;">'
+    //             echo'<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">'
     //                 . _AM_EXTCAL_EDIT_CATEGORY . '</legend>';
     //
     //             $form = new \XoopsThemeForm(_AM_EXTCAL_ADD_CATEGORY, 'add_cat', 'cat.php?op=enreg', 'post', true);
@@ -229,7 +230,7 @@ switch ($op) {
     //         $cats = $categoryHandler->getAllCat($xoopsUser, 'all');
     //
     //
-    //         echo'<fieldset><legend style="font-weight:bold; color:#990000;">'
+    //         echo'<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">'
     //             . _AM_EXTCAL_EDIT_OR_DELETE_CATEGORY . '</legend>';
     //         $form = new \XoopsThemeForm(_AM_EXTCAL_EDIT_OR_DELETE_CATEGORY, 'mod_cat', 'cat.php?op=modify', 'post', true);
     //         $catSelect = new \XoopsFormSelect(_AM_EXTCAL_CATEGORY, 'cat_id');
@@ -249,7 +250,7 @@ switch ($op) {
     //
     //
     //         echo '</fieldset><br>';
-    //         echo'<fieldset><legend style="font-weight:bold; color:#990000;">'
+    //         echo'<fieldset><legend style="font-weight:bold; color:var(--danger, #990000);">'
     //             . _AM_EXTCAL_ADD_CATEGORY . '</legend>';
     //
     //         $form = new \XoopsThemeForm(_AM_EXTCAL_ADD_CATEGORY, 'add_cat', 'cat.php?op=enreg', 'post', true);
@@ -268,9 +269,9 @@ switch ($op) {
 
     case 'list':
     default:
-        xoops_cp_header();
-        $adminObject = \Xmf\Module\Admin::getInstance();
-        $adminObject->displayNavigation(basename(__FILE__));
+        $moduleWorkspace->header();
+        $adminObject = Admin::getInstance();
+        $moduleWorkspace->navigation($adminObject, basename(__FILE__));
 
         $adminObject->addItemButton('Add Category', 'cat.php?op=new', 'add', '');
         $adminObject->displayButton('left', '');
