@@ -2,7 +2,7 @@
     <p><a href="calendar.php"><{$smarty.const._MD_EXTCAL_TO_CALENDAR}></a></p>
     <header class="xc-head" style="--cat:#<{$event.cat.cat_color}>">
         <div>
-            <h1><{$event.event_title}></h1>
+            <h1><{if $icon}><img class="xc-icon" src="<{$icon}>" alt=""><{/if}><{$event.event_title}></h1>
             <a class="xc-cat" href="calendar.php?cat=<{$event.cat.cat_id}>"><i></i><{$event.cat.cat_name}></a>
         </div>
         <div class="xc-tools">

@@ -745,9 +745,13 @@ class EventHandler extends ExtcalPersistableObjectHandler
         $form->addElement($descEditor);
 
         // Max registered member for this event
-        $nbMemberElement = new \XoopsFormText(\_MD_EXTCAL_NBMEMBER, 'event_nbmember', 6, 6, $nbMember);
-        $nbMemberElement->setDescription(\_MD_EXTCAL_NBMEMBER_DESC);
-        $form->addElement($nbMemberElement, false);
+        if (1 == $helper->getConfig('formShowMemberLimit', 1)) {
+            $nbMemberElement = new \XoopsFormText(\_MD_EXTCAL_NBMEMBER, 'event_nbmember', 6, 6, $nbMember);
+            $nbMemberElement->setDescription(\_MD_EXTCAL_NBMEMBER_DESC);
+            $form->addElement($nbMemberElement, false);
+        } else {
+            $form->addElement(new \XoopsFormHidden('event_nbmember', $nbMember), false);
+        }
 
         //Price and monnaie
         if (1 == $helper->getConfig('formShowPrice', 1)) {

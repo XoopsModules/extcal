@@ -31,6 +31,22 @@ class Time
     }
 
     /**
+     * The format of a date with its time. The language decides, so every visitor sees the order of his own language.
+     */
+    public static function momentFormat(): string
+    {
+        return \defined('_MD_EXTCAL_FORMAT_MOMENT') ? \constant('_MD_EXTCAL_FORMAT_MOMENT') : \_MEDIUMDATESTRING;
+    }
+
+    /**
+     * The short format of a day, for the blocks.
+     */
+    public static function dayFormat(): string
+    {
+        return \defined('_MD_EXTCAL_FORMAT_DAY') ? \constant('_MD_EXTCAL_FORMAT_DAY') : \_SHORTDATESTRING;
+    }
+
+    /**
      * @param \XoopsUser|string $user
      *
      * @return mixed

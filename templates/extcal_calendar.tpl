@@ -29,7 +29,7 @@
             <dl>
                 <{foreach key=day item=events from=$days}>
                     <dt><{$day}></dt>
-                    <{foreach item=event from=$events}><dd><i style="background:<{$event.color}>"></i><span><{$event.time}></span> <a href="<{$event.url}>"><{$event.title}></a><{if $event.place}> <small><{$event.place}></small><{/if}></dd><{/foreach}>
+                    <{foreach item=event from=$events}><dd><i style="background:<{$event.color}>"></i><span><{$event.time}></span> <{if $event.icon}><img class="xc-icon" src="<{$event.icon}>" alt=""><{/if}><a href="<{$event.url}>"><{$event.title}></a><{if $event.place}> <small><{$event.place}></small><{/if}></dd><{/foreach}>
                 <{/foreach}>
             </dl>
         <{else}>

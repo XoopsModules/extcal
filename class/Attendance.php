@@ -93,7 +93,7 @@ final class Attendance
         $name  = $user->getVar('name', 'n') ?: $user->getVar('uname', 'n');
         $owner = \xoops_getHandler('member')->getUser((int)$event->getVar('event_submitter'));
         $title = \html_entity_decode((string)$event->getVar('event_title'), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
-        $date  = Time::getHandler()->getFormatedDate($this->helper->getConfig('event_date_event'), (int)$event->getVar('event_start'));
+        $date  = Time::getHandler()->getFormatedDate(Time::momentFormat(), (int)$event->getVar('event_start'));
         $to    = \array_unique(\array_filter([$owner ? $owner->getVar('email', 'n') : '', $user->getVar('email', 'n')]));
         foreach ($to as $address) {
             try {

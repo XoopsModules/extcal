@@ -8,6 +8,8 @@
 .xc h1 { font-size: 1.75rem; margin: 0; }
 .xc h2 { font-size: 1.2rem; }
 .xc i { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .4em; background: var(--cat, currentColor); }
+.xc-icon { width: 1.2em; height: 1.2em; margin: 0 .35em 0 0; border-radius: 0; vertical-align: -.2em; object-fit: contain; }
+.xc-with-icon::before { content: ""; display: inline-block; width: 1.2em; height: 1.2em; margin-right: .3em; vertical-align: -.2em; background: var(--xc-icon) center / contain no-repeat; }
 .xc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .75rem 1rem; margin-bottom: 1rem; }
 .xc-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
 /* some themes give every link in the dark mode their own color */

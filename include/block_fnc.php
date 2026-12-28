@@ -26,7 +26,7 @@ use XoopsModules\Extcal\{Helper, Time};
  */
 function extcalBlockRows(array $events, int $number, int $length): array
 {
-    $pattern = Helper::getInstance()->getConfig('event_date_month');
+    $pattern = Time::dayFormat();
     $rows    = [];
     foreach (array_slice($events, 0, max(1, $number)) as $event) {
         $title  = mb_strlen($event['title']) > max(5, $length) ? mb_substr($event['title'], 0, max(5, $length) - 1) . '…' : $event['title'];
@@ -35,6 +35,7 @@ function extcalBlockRows(array $events, int $number, int $length): array
             'event_title'          => htmlspecialchars($title, ENT_QUOTES),
             'url'                  => htmlspecialchars($event['url'], ENT_QUOTES),
             'color'                => $event['color'],
+            'icon'                 => $event['icon'],
             'category'             => htmlspecialchars($event['category'], ENT_QUOTES),
             'formated_event_start' => Time::getHandler()->getFormatedDate($pattern, $event['start']),
             'formated_event_end'   => Time::getHandler()->getFormatedDate($pattern, $event['end']),

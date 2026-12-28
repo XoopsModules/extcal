@@ -231,3 +231,7 @@ define('_MD_EXTCAL_EVENT_PENDING', 'Thank you for your submission.<br>The event 
 //2.39 Beta 1
 define('_MD_EXTCAL_MESSAGE', 'Good day to all'); //Bonne journée à tous
 define('_MD_EXTCAL_CLONE_OF', 'Clone the event #');
+
+// Formats of the dates, see https://www.php.net/manual/en/datetime.format.php. A translation can choose its own.
+define('_MD_EXTCAL_FORMAT_MOMENT', 'l, F j, Y, g:i A');
+define('_MD_EXTCAL_FORMAT_DAY', _SHORTDATESTRING);

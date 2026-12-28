@@ -50,7 +50,11 @@
                 problem.hidden = false;
             },
         },
+        eventTitleClass: ({event}) => (event.extendedProps.icon ? 'xc-with-icon' : ''),
         eventDidMount: ({event, el}) => {
+            if (event.extendedProps.icon) {
+                el.style.setProperty('--xc-icon', `url("${event.extendedProps.icon}")`);
+            }
             el.title = [event.title, event.extendedProps.place, event.extendedProps.text].filter(Boolean).join('\n');
         },
         datesSet: () => queueMicrotask(remember),

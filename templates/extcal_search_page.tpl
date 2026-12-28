@@ -10,6 +10,6 @@
     </form>
     <p role="status"><{$found}></p>
     <ul class="xc-next">
-        <{foreach item=event from=$events}><li><i style="background:<{$event.color}>"></i><a href="<{$event.url}>"><{$event.title}></a> <small><{$event.date}><{if $event.place}>, <{$event.place}><{/if}>, <{$event.category}></small></li><{/foreach}>
+        <{foreach item=event from=$events}><li><i style="background:<{$event.color}>"></i><{if $event.icon}><img class="xc-icon" src="<{$event.icon}>" alt=""><{/if}><a href="<{$event.url}>"><{$event.title}></a> <small><{$event.date}><{if $event.place}>, <{$event.place}><{/if}>, <{$event.category}></small></li><{/foreach}>
     </ul>
 </div>

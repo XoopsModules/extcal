@@ -54,6 +54,7 @@ foreach ($agenda->between($month->getTimestamp(), $month->modify('+1 month')->ge
         'time'  => $event['allDay'] ? '' : date('H:i', $event['start']),
         'place' => htmlspecialchars($event['place'], ENT_QUOTES),
         'color' => $event['color'],
+        'icon'  => $event['icon'],
     ];
 }
 $address = XOOPS_URL . '/modules/extcal/calendar.php?view=list' . ($cat ? '&amp;cat=' . $cat : '') . '&amp;date=';

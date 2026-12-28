@@ -72,8 +72,8 @@ switch ($op) {
                 $tag = [
                     'EV_CAT'   => $cat->getVar('cat_name'),
                     'EV_TITLE' => $event->getVar('event_title'),
-                    'EV_START' => $extcalTime->getFormatedDate($helper->getConfig('event_date_event'), $event->getVar('event_start')),
-                    'EV_END'   => $extcalTime->getFormatedDate($helper->getConfig('event_date_event'), $event->getVar('event_end')),
+                    'EV_START' => $extcalTime->getFormatedDate(Time::momentFormat(), $event->getVar('event_start')),
+                    'EV_END'   => $extcalTime->getFormatedDate(Time::momentFormat(), $event->getVar('event_end')),
                     'EV_LINK'  => XOOPS_URL . '/modules/extcal/event.php?event=' . $event->getVar('event_id'),
                 ];
                 $xoopsMailer->assign($tag);

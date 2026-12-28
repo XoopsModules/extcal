@@ -18,7 +18,7 @@
  */
 
 use Xmf\Request;
-use XoopsModules\Extcal\{Agenda, Helper};
+use XoopsModules\Extcal\{Agenda, Helper, Time, Utility};
 
 require_once __DIR__ . '/include/constantes.php';
 $GLOBALS['xoopsOption']['template_main'] = 'extcal_event_page.tpl';
@@ -45,13 +45,13 @@ if ($event['event_isrecur']) {
             $event['event_start'] = $one['start'];
             $event['event_end']   = $one['start'] + $length;
         }
-        $dates[] = ['name' => $timeHandler->getFormatedDate($helper->getConfig('event_date_event'), $one['start']), 'url' => htmlspecialchars($one['url'], ENT_QUOTES)];
+        $dates[] = ['name' => $timeHandler->getFormatedDate(Time::momentFormat(), $one['start']), 'url' => htmlspecialchars($one['url'], ENT_QUOTES)];
         if (6 === count($dates)) {
             break;
         }
     }
 }
-$eventHandler->formatEventDate($event, $helper->getConfig('event_date_event'));
+$eventHandler->formatEventDate($event, Time::momentFormat());
 
 $place = (int)$event['event_location'] ? $locationHandler->get((int)$event['event_location']) : null;
 $files = $fileHandler->objectToArray($fileHandler->getEventFiles($eventId));
@@ -89,6 +89,7 @@ $xoopsTpl->assign('google', htmlspecialchars('https://calendar.google.com/calend
     'details'  => mb_substr($plain($event['event_desc']), 0, 800),
     'location' => $place ? trim($plain($place->getVar('nom')) . ', ' . $plain($place->getVar('adresse')) . ', ' . $plain($place->getVar('ville')), ', ') : '',
 ]), ENT_QUOTES));
+$xoopsTpl->assign('icon', Utility::iconUrl((string)$object->getVar('event_icone', 'n'), (string)($event['cat']['cat_icone'] ?? '')));
 $xoopsTpl->assign('event', $event);
 $xoopsTpl->assign('dates', $dates);
 $xoopsTpl->assign('place', $place ? $locationHandler->objectToArray($place) : null);

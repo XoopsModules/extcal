@@ -213,24 +213,6 @@ $modversion['config'][] = [
 ];
 
 $modversion['config'][] = [
-    'name'        => 'event_date_month',
-    'title'       => '_MI_EXTCAL_EM_DATE_PATTERN',
-    'description' => '_MI_EXTCAL_EM_DATE_PATTERN_DESC',
-    'formtype'    => 'textbox',
-    'valuetype'   => 'text',
-    'default'     => _MI_EXTCAL_EM_DATE_PATTERN_VALUE,
-];
-
-$modversion['config'][] = [
-    'name'        => 'event_date_event',
-    'title'       => '_MI_EXTCAL_EE_DATE_PATTERN',
-    'description' => '_MI_EXTCAL_EE_DATE_PATTERN_DESC',
-    'formtype'    => 'textbox',
-    'valuetype'   => 'text',
-    'default'     => _MI_EXTCAL_EE_DATE_PATTERN_VALUE,
-];
-
-$modversion['config'][] = [
     'name'        => 'allowed_file_extention',
     'title'       => '_MI_EXTCAL_FILE_EXTENTION',
     'description' => '_MI_EXTCAL_FILE_EXTENTION_DESC',
@@ -339,6 +321,15 @@ $modversion['config'][] = [
     'name'        => 'formShowLocation',
     'title'       => '_MI_EXTCAL_FORMSHOW_LOCATION',
     'description' => '_MI_EXTCAL_FORMSHOW_LOCATION_DESC',
+    'formtype'    => 'yesno',
+    'valuetype'   => 'int',
+    'default'     => 1,
+];
+
+$modversion['config'][] = [
+    'name'        => 'formShowMemberLimit',
+    'title'       => '_MI_EXTCAL_FORMSHOW_MEMBERLIMIT',
+    'description' => '_MI_EXTCAL_FORMSHOW_MEMBERLIMIT_DESC',
     'formtype'    => 'yesno',
     'valuetype'   => 'int',
     'default'     => 1,

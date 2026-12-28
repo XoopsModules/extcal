@@ -12,6 +12,9 @@
 - Permissions: one page in place of five forms, with the shared permission table of XOOPS (XMF): all categories, or one category with all its rights
 - The old addresses (view_*.php) lead to the new page
 - Settings that are not used any more are gone: tabs and their order, hours and days of the agenda, position of the list, date patterns of the old pages, hiding past events, tooltips, PEAR path, kind of mail
+- New setting: the form can hide the number of seats (idea and first version: liomj, #44)
+- The icons of events and categories are back: calendar, list, blocks, search and the page of the event; an event without an icon shows the one of its category (alain01, #25)
+- Dates follow the language of the visitor. The two settings for date patterns are gone; a translation can set _MD_EXTCAL_FORMAT_MOMENT and _MD_EXTCAL_FORMAT_DAY (GregMage, #31)
 - Themes: the templates have new names (extcal_calendar, extcal_event_page, extcal_place, extcal_search_page, extcal_form, extcal_tabs, extcal_block_month); copies of the old ones in a theme are not used any more
 
 <h5>2.41.0 Stable  [2026-12-27]</h5>  Dev: XOOPS 2.5.11 and 2.7.5, PHP 7.4 and 8.x

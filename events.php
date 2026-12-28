@@ -45,7 +45,7 @@ foreach ((new Agenda(Helper::getInstance()))->between($from, $to - 1, $cat ? [$c
         'url'           => $event['url'],
         'color'         => $event['color'],
         'contrastColor' => $event['ink'],
-        'extendedProps' => ['place' => $event['place'], 'category' => $event['category'], 'text' => mb_substr($event['text'], 0, 200)],
+        'extendedProps' => ['place' => $event['place'], 'category' => $event['category'], 'text' => mb_substr($event['text'], 0, 200), 'icon' => $event['icon']],
     ], static fn($value): bool => null !== $value);
 }
 echo json_encode($events, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);

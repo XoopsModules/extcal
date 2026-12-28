@@ -18,7 +18,7 @@
  */
 
 use Xmf\Request;
-use XoopsModules\Extcal\{Agenda, Helper};
+use XoopsModules\Extcal\{Agenda, Helper, Time};
 
 require_once __DIR__ . '/include/constantes.php';
 $GLOBALS['xoopsOption']['template_main'] = 'extcal_place.tpl';
@@ -42,7 +42,7 @@ foreach ($ids ? $agenda->between(time(), strtotime('+1 year')) : [] as $event) {
         $events[] = [
             'title' => htmlspecialchars($event['title'], ENT_QUOTES),
             'url'   => htmlspecialchars($event['url'], ENT_QUOTES),
-            'date'  => $timeHandler->getFormatedDate($helper->getConfig('event_date_event'), $event['start']),
+            'date'  => $timeHandler->getFormatedDate(Time::momentFormat(), $event['start']),
             'color' => $event['color'],
         ];
     }

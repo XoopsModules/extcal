@@ -20,7 +20,8 @@ use Xmf\Request;
 use XoopsModules\Extcal\{
     EventHandler,
     Helper,
-    LocationHandler
+    LocationHandler,
+    Time
 };
 
 require_once __DIR__ . '/header.php';
@@ -52,7 +53,7 @@ if ($event['event_location'] > 0) {
 }
 
 // Adding formated date for start and end event
-$eventHandler->formatEventDate($event, $helper->getConfig('event_date_event'));
+$eventHandler->formatEventDate($event, Time::momentFormat());
 
 echo '<!DOCTYPE html>' . "\n";
 echo '<html>' . "\n";

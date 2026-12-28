@@ -18,7 +18,7 @@
  */
 
 use Xmf\Request;
-use XoopsModules\Extcal\{Helper, Utility};
+use XoopsModules\Extcal\{Helper, Time, Utility};
 
 require_once __DIR__ . '/include/constantes.php';
 $GLOBALS['xoopsOption']['template_main'] = 'extcal_post.tpl';
@@ -52,7 +52,7 @@ if (Request::hasVar('form_preview', 'POST')) {
     $data['event_picture2'] = Utility::uploadedPictureName($_POST['file2'] ?? '');
     $data['event_id']       = $eventId;
     $event = $eventHandler->objectToArray($eventHandler->createEventForPreview($data), ['cat_id'], 'p');
-    $eventHandler->formatEventDate($event, $helper->getConfig('event_date_event'));
+    $eventHandler->formatEventDate($event, Time::momentFormat());
     $xoopsTpl->assign('event', $event);
     $xoopsTpl->assign('preview', true);
 

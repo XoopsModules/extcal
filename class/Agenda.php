@@ -21,7 +21,7 @@ namespace XoopsModules\Extcal;
 final class Agenda
 {
     private EventHandler $events;
-    /** @var array<int, array{name: string, color: string, ink: string}> */
+    /** @var array<int, array{name: string, color: string, ink: string, icon: string}> */
     private array $categories = [];
     /** @var array<int, string> */
     private array $places = [];
@@ -32,7 +32,7 @@ final class Agenda
         foreach ($helper->getHandler(\_EXTCAL_CLN_CAT)->getAllCat($this->user()) as $category) {
             $color = \preg_match('/^[0-9a-f]{6}$/i', (string)$category->getVar('cat_color')) ? '#' . $category->getVar('cat_color') : '#3788d8';
 
-            $this->categories[(int)$category->getVar('cat_id')] = ['name' => $category->getVar('cat_name'), 'color' => $color, 'ink' => self::ink($color)];
+            $this->categories[(int)$category->getVar('cat_id')] = ['name' => $category->getVar('cat_name'), 'color' => $color, 'ink' => self::ink($color), 'icon' => (string)$category->getVar('cat_icone', 'n')];
         }
         foreach ($helper->getHandler(\_EXTCAL_CLN_LOCATION)->getObjects() as $place) {
             $this->places[(int)$place->getVar('id')] = \trim($place->getVar('nom') . ', ' . $place->getVar('ville'), ', ');
@@ -45,7 +45,7 @@ final class Agenda
     }
 
     /**
-     * @return array<int, array{name: string, color: string, ink: string}>
+     * @return array<int, array{name: string, color: string, ink: string, icon: string}>
      */
     public function categories(): array
     {
@@ -109,7 +109,7 @@ final class Agenda
     private function entry(Event $event, int $start, int $end): array
     {
         $id       = (int)$event->getVar('event_id');
-        $category = $this->categories[(int)$event->getVar('cat_id')] ?? ['name' => '', 'color' => '#3788d8', 'ink' => '#ffffff'];
+        $category = $this->categories[(int)$event->getVar('cat_id')] ?? ['name' => '', 'color' => '#3788d8', 'ink' => '#ffffff', 'icon' => ''];
         // no time was entered: the event takes the whole day
         $allDay = '0000' === \date('Hi', $start) && ($end === $start || \in_array(\date('Hi', $end), ['0000', '2359'], true));
 
@@ -123,6 +123,7 @@ final class Agenda
             'category' => \html_entity_decode($category['name'], \ENT_QUOTES | \ENT_HTML5, 'UTF-8'),
             'color'    => $category['color'],
             'ink'      => $category['ink'],
+            'icon'     => Utility::iconUrl((string)$event->getVar('event_icone', 'n'), $category['icon']),
             'place'    => \html_entity_decode($this->places[(int)$event->getVar('event_location')] ?? '', \ENT_QUOTES | \ENT_HTML5, 'UTF-8'),
             'made'     => (int)$event->getVar('event_submitdate'),
             'url'      => \XOOPS_URL . '/modules/extcal/event.php?event=' . $id . ($event->getVar('event_isrecur') ? '&date=' . \date('Y-m-d', $start) : ''),

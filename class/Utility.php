@@ -55,6 +55,23 @@ class Utility extends Common\SysUtility
     }
 
     /**
+     * The address of the icon of an event, or else of its category; empty when there is none or icons are turned off.
+     */
+    public static function iconUrl(string $ofEvent, string $ofCategory = ''): string
+    {
+        if (1 != Helper::getInstance()->getConfig('formShowIcon', 1)) {
+            return '';
+        }
+        // "0" is what the form sends for "none"
+        $name = \in_array($ofEvent, ['', '0'], true) ? $ofCategory : $ofEvent;
+        if (!\preg_match('/^[\w][\w .-]*\.(?:png|gif|jpe?g|webp|svg)$/iD', $name) || !\is_file(\dirname(__DIR__) . '/assets/css/images/' . $name)) {
+            return '';
+        }
+
+        return \XOOPS_URL . '/modules/extcal/assets/css/images/' . \rawurlencode($name);
+    }
+
+    /**
      * @param $REQUEST
      * @param $event_picture1
      * @param $event_picture2
