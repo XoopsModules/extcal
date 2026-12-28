@@ -225,10 +225,12 @@ function bExtcalMinicalShow($options)
     ];
 
     $horloge             = [];
-    $horloge['display']  = ('' != trim($options[11]));
-    $horloge['fullName'] = XOOPS_URL . _EXTCAL_PATH_HORLOGES . $options[11];
-    $horloge['width']    = $options[12] . 'px';
-    $horloge['height']   = $options[13] . 'px';
+    // a block from an older version has one setting less, and then another value stands here
+    $clock               = basename(trim($options[11] ?? ''));
+    $horloge['display']  = '.swf' === substr($clock, -4) && is_file(XOOPS_ROOT_PATH . _EXTCAL_PATH_HORLOGES . $clock);
+    $horloge['fullName'] = XOOPS_URL . _EXTCAL_PATH_HORLOGES . $clock;
+    $horloge['width']    = (int)($options[12] ?? 120) . 'px';
+    $horloge['height']   = (int)($options[13] ?? 120) . 'px';
 
     $ret = [
         'imageParam'   => $imageParam,

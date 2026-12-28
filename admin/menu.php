@@ -56,7 +56,8 @@ $adminmenu[] = [
     'icon'  => $pathIcon32 . '/event.png',
 ];
 
-if (($helper->getConfig('formShowLocation', 1) == 1) && isset($pathModIcon32)) {
+// before the installation there is no module, and so no setting
+if (isset($pathModIcon32) && $helper->getConfig('formShowLocation', 1) == 1) {
 $adminmenu[] = [
     'title' => _MI_EXTCAL_LOCATIONS,
     'link'  => 'admin/location.php',
