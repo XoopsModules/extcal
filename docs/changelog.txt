@@ -6,6 +6,7 @@
 - Repeated events: the first weekday of a month is right, the change to summer time keeps the hour, the time zone of the visitor counts, and no date is before the start
 - The blocks for today, for the next, new and random events and by category show repeated events too, and keep the chosen categories
 - The page of an event shows the next dates of a repeated event
+- fixed: saving a block in the administration of the module keeps the permissions of other modules
 - More than 127 seats
 - Rights, forms, files and the search were improved. Please update.
 - Administrators of the module have every right in every category, without a setting
