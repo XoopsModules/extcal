@@ -11,7 +11,7 @@ _________________________________
 <{$smarty.const._MD_EXTCAL_MEMBERS_LIST}>
 
 <{foreach item=member from=$members}>
-    ===> <{$member.name}> (<{$member.uname}> - <{$member.email}>) => <{$member.libAction}>
+    ===> <{$member.name}> (<{$member.uname}>) => <{$member.libAction}>
 <{/foreach}>
 _________________________________
 

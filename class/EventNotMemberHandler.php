@@ -36,7 +36,7 @@ class EventNotMemberHandler extends ExtcalPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();

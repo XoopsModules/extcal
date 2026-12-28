@@ -45,7 +45,6 @@ switch ($op) {
                     redirect_header('index.php', 3, _NOPERM . '<br>' . implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
                 }
                 xoops_cp_header();
-                adminMenu(1);
 
                 $myts        = \MyTextSanitizer::getInstance();
                 $xoopsMailer = xoops_getMailer();
@@ -62,10 +61,10 @@ switch ($op) {
                 $xoopsMailer->setFromEmail($myts->oopsStripSlashesGPC(Request::getString('mail_fromemail', '', 'POST')));
                 $xoopsMailer->setSubject($myts->oopsStripSlashesGPC(Request::getString('mail_subject', '', 'POST')));
                 $xoopsMailer->setBody($myts->oopsStripSlashesGPC(Request::getString('mail_body', '', 'POST')));
-                if (in_array('mail', Request::getString('mail_send_to', '', 'POST'))) {
+                if (in_array('mail', (array)($_POST['mail_send_to'] ?? []))) {
                     $xoopsMailer->useMail();
                 }
-                if (empty($_POST['mail_inactive']) && in_array('pm', Request::getString('mail_send_to', '', 'POST'))) {
+                if (empty($_POST['mail_inactive']) && in_array('pm', (array)($_POST['mail_send_to'] ?? []))) {
                     $xoopsMailer->usePM();
                 }
                 $tag = [
@@ -110,7 +109,7 @@ switch ($op) {
                                   . '<br>'
                                   . _AM_EXTCAL_MAILTAGS9
                                   . '</span>&nbsp;&nbsp;&nbsp;';
-                $toCheckBbox    = new \XoopsFormCheckBox(_AM_EXTCAL_SEND_TO, 'mail_send_to', 'mail');
+                $toCheckBox    = new \XoopsFormCheckBox(_AM_EXTCAL_SEND_TO, 'mail_send_to', 'mail');
                 $toCheckBox->addOption('mail', _AM_EXTCAL_EMAIL);
                 $toCheckBox->addOption('pm', _AM_EXTCAL_PM);
 

@@ -98,8 +98,10 @@ $xoopsTpl->assign('showPicture', $helper->getConfig('formShowPicture', 1));//
 
 // Assigning event to the template
 $xoopsTpl->assign('event', $event);
-$xoopsTpl->assign('event_desc', html_entity_decode($myts->displayTarea(clear_unicodeslashes($event['event_desc']), 1, 1, 1, 1, 1)));
-$xoopsTpl->assign('event_address', html_entity_decode($myts->displayTarea(clear_unicodeslashes($event['event_address']), 1, 1, 1, 1, 1)));
+// HTML is shown as such only when the preferences allow it
+$eventObj->setVar('dohtml', (int)$helper->getConfig('allow_html'));
+$xoopsTpl->assign('event_desc', $eventObj->getVar('event_desc'));
+$xoopsTpl->assign('event_address', $eventObj->getVar('event_address'));
 
 // Title of the page
 $xoopsTpl->assign('xoops_pagetitle', $event['event_title']);

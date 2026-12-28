@@ -48,6 +48,9 @@ if (Request::hasVar(CONFIRM, 'POST')) {
 
 switch ($op) {
     case 'enreg':
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('cat.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
         // Modify cat
         $varArr = [
             'cat_name'   => Request::getString('cat_name', '', 'POST'),
@@ -152,6 +155,9 @@ switch ($op) {
 
             xoops_cp_footer();
         } else if (1 == $confirm) {
+            if (!$GLOBALS['xoopsSecurity']->check()) {
+                redirect_header('cat.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+            }
             $categoryHandler->deleteCategory($catId);
             redirect_header('cat.php', 3, _AM_EXTCAL_CAT_DELETED, false);
         }

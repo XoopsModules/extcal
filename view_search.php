@@ -21,7 +21,7 @@ $helper = Helper::getInstance();
 
 $recurEventsArray = [];
 //needed to save the state of the form, so we don't show on the first time the list of available events
-$num_tries = isset($_POST['num_tries']) ? $_POST['num_tries'] + 1 : 0;
+$num_tries = Request::getInt('num_tries', -1, 'POST') + 1;
 
 /* ========================================================================== */
 /***************************************************************/
@@ -92,9 +92,10 @@ $eventHandler->serverTimeToUserTimes($events);
 $eventHandler->formatEventsDate($events, $helper->getConfig('event_date_year'));
 
 // Treatment for recurring event
-$startMonth     = mktime(0, 0, 0, $month, 1, $year);
-$daysInTheMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-$endMonth       = mktime(23, 59, 59, $month, $daysInTheMonth, $year);
+// no month or no year chosen: the whole year, this year
+$searchYear = $year > 0 ? $year : (int)date('Y');
+$startMonth = mktime(0, 0, 0, $month > 0 ? $month : 1, 1, $searchYear);
+$endMonth   = mktime(23, 59, 59, $month > 0 ? $month + 1 : 13, 0, $searchYear);
 
 //$startMonth = mktime(0, 0, 0, 1, 1, 2011);
 //$endMonth   = mktime(23, 59, 59, 12, 31, 2011);
@@ -118,6 +119,8 @@ foreach ($events as $event) {
 
 $criteria = new \CriteriaCompo();
 $criteria->add(new \Criteria('event_isrecur', 1));
+$criteria->add(new \Criteria('event_approved', 1));
+$eventHandler->addCatPermCriteria($criteria, $xoopsUser);
 
 if ($cat > 0) {
     $criteria->add(new \Criteria('cat_id', $cat));

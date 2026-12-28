@@ -45,7 +45,7 @@ class EventHandler extends ExtcalPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -259,8 +259,8 @@ class EventHandler extends ExtcalPersistableObjectHandler
      */
     public function checkDate(&$data)
     {
-        $data['event_start'] = \strtotime($data['event_start']['date']) + $data['event_start']['time'];
-        $data['event_end']   = \strtotime($data['event_end']['date']) + $data['event_end']['time'];
+        $data['event_start'] = \strtotime((string)($data['event_start']['date'] ?? '')) + (int)($data['event_start']['time'] ?? 0);
+        $data['event_end']   = \strtotime((string)($data['event_end']['date'] ?? '')) + (int)($data['event_end']['time'] ?? 0);
 
         if (0 == $data['have_end'] || $data['event_start'] > $data['event_end']) {
             $data['event_end'] = $data['event_start'];
@@ -915,15 +915,19 @@ class EventHandler extends ExtcalPersistableObjectHandler
             $cats   = $categoryHandler->getAllCat($GLOBALS['xoopsUser'], 'all');
         } else {
             $action = 'post.php';
-            $cats   = $categoryHandler->getAllCat($GLOBALS['xoopsUser']);
+            $cats   = $categoryHandler->getAllCat($GLOBALS['xoopsUser'], 'extcal_cat_submit');
         }
         /***************************************************/
         $reccurOptions = [];
 
         if ('edit' === $mode || 'clone' === $mode) {
             /** @var Event $event */
-            if (!$event = $this->getEventWithNotApprove($data['event_id'])) {
+            if (!$event = $this->getEventWithNotApprove((int)$data['event_id'], 'admin' === $siteSide)) {
                 return false;
+            }
+            $current = $categoryHandler->getCat($event->getVar('cat_id'), true);
+            if ('edit' === $mode && $current && !\in_array($current->getVar('cat_id'), \array_map(static function ($one) { return $one->getVar('cat_id'); }, $cats))) {
+                $cats[] = $current;
             }
             if ('clone' === $mode) {
                 $data['event_id'] = 0;
@@ -994,7 +998,7 @@ class EventHandler extends ExtcalPersistableObjectHandler
                     break;
             }
 
-            $files = $fileHandler->objectToArray($fileHandler->getEventFiles($data['event_id']));
+            $files = $fileHandler->objectToArray($fileHandler->getEventFiles((int)($data['event_id'] ?? 0)));
             $fileHandler->formatFilesSize($files);
         } elseif ('preview' === $mode) {
             $formTitle      = \_MD_EXTCAL_SUBMIT_EVENT;
@@ -1060,7 +1064,7 @@ class EventHandler extends ExtcalPersistableObjectHandler
                     break;
             }
 
-            $files = $fileHandler->objectToArray($fileHandler->getEventFiles($data['event_id']));
+            $files = $fileHandler->objectToArray($fileHandler->getEventFiles((int)($data['event_id'] ?? 0)));
             $fileHandler->formatFilesSize($files);
         } else {
             $formTitle      = \_MD_EXTCAL_SUBMIT_EVENT;
@@ -1318,7 +1322,7 @@ class EventHandler extends ExtcalPersistableObjectHandler
     {
         $recurFreq = ['daily', 'weekly', 'monthly', 'yearly'];
 
-        return \in_array($parm['rrule_freq'], $recurFreq);
+        return \in_array($parm['rrule_freq'] ?? '', $recurFreq, true);
     }
 
     /**
@@ -1354,7 +1358,7 @@ class EventHandler extends ExtcalPersistableObjectHandler
                 }
                 $recurRules = 'weekly|';
                 $recurRules .= $parm['rrule_weekly_interval'];
-                foreach ($parm['rrule_weekly_bydays'] as $day) {
+                foreach (\array_intersect((array)($parm['rrule_weekly_bydays'] ?? []), ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']) as $day) {
                     $recurRules .= '|' . $day;
                 }
 
@@ -1402,14 +1406,15 @@ class EventHandler extends ExtcalPersistableObjectHandler
                 $recurRules = 'yearly|';
                 $recurRules .= $parm['rrule_yearly_interval'];
                 $recurRules .= '|' . $parm['rrule_yearly_byday'];
-                foreach ($parm['rrule_yearly_bymonths'] as $month) {
+                foreach (\array_intersect(\array_map('intval', (array)($parm['rrule_yearly_bymonths'] ?? [])), \range(1, 12)) as $month) {
                     $recurRules .= '|' . $month;
                 }
 
                 break;
         }
 
-        return $recurRules;
+        // the rules are a list of codes and numbers
+        return \preg_replace('/[^a-zA-Z0-9|-]/', '', $recurRules);
     }
 
     /**
@@ -1441,12 +1446,12 @@ class EventHandler extends ExtcalPersistableObjectHandler
         }
 
         $recurFreq = $parm['rrule_freq'];
+        $interval  = (int)($parm['rrule_' . $recurFreq . '_interval'] ?? 0);
 
         $recurStart = $this->getRecurStart($data, $parm);
 
         switch ($recurFreq) {
             case 'daily':
-                $interval = $parm['rrule_daily_interval'];
                 $recurEnd = $recurStart + ($interval * \_EXTCAL_TS_DAY) - 1;
 
                 break;
@@ -1456,15 +1461,15 @@ class EventHandler extends ExtcalPersistableObjectHandler
                 $offset      = \date('w', $startWeekTS) - Helper::getInstance()->getConfig('week_start_day');
                 $startWeekTS -= ($offset * \_EXTCAL_TS_DAY);
 
-                $recurEnd = $startWeekTS + ($parm['rrule_weekly_interval'] * \_EXTCAL_TS_WEEK) - 1;
+                $recurEnd = $startWeekTS + ($interval * \_EXTCAL_TS_WEEK) - 1;
 
                 break;
             case 'monthly':
-                $recurEnd = $recurStart + ($parm['rrule_monthly_interval'] * 2678400) - 1;
+                $recurEnd = $recurStart + ($interval * 2678400) - 1;
 
                 break;
             case 'yearly':
-                $recurEnd = $recurStart + ($parm['rrule_yearly_interval'] * 32140800) - 1;
+                $recurEnd = $recurStart + ($interval * 32140800) - 1;
 
                 break;
         }
@@ -2206,7 +2211,7 @@ class EventHandler extends ExtcalPersistableObjectHandler
             $myrow['cat']['cat_color']       = $myrow['cat_color'];
             $myrow['cat']['cat_light_color'] = Utility::getLighterColor($myrow['cat']['cat_color'], \_EXTCAL_INFOBULLE_RGB_MIN, \_EXTCAL_INFOBULLE_RGB_MAX);
             if ('' == $myrow['event_icone']) {
-                $myrow['event_icone'] = $myrow['cat']['cat_icone'];
+                $myrow['event_icone'] = $myrow['cat_icone'] ?? '';
             }
             $ret[] = $myrow;
         }
@@ -2246,11 +2251,15 @@ class EventHandler extends ExtcalPersistableObjectHandler
     ) {
         global $xoopsDB;
 
-        //echo "<hr>{$andor}-{$limit}-{$offset}-{$userId}-{$user}<br>{$criteresPlus}";
+        $year   = (int)$year;
+        $month  = (int)$month;
+        $day    = (int)$day;
+        $cat    = (int)$cat;
+        $userId = (int)$userId;
         $tEvent = $xoopsDB->prefix('extcal_event') . ' AS te';
         $tCat   = $xoopsDB->prefix('extcal_cat') . ' AS tc';
 
-        $sql = 'SELECT te.*, tc.cat_name , tc.cat_color, ' . 'year(FROM_UNIXTIME(event_start)) AS year,' . 'month(FROM_UNIXTIME(event_start)) AS month,' . 'day(FROM_UNIXTIME(event_start)) AS day' . " FROM {$tEvent}, {$tCat}";
+        $sql = 'SELECT te.*, tc.cat_name , tc.cat_color, tc.cat_icone, ' . 'year(FROM_UNIXTIME(event_start)) AS year,' . 'month(FROM_UNIXTIME(event_start)) AS month,' . 'day(FROM_UNIXTIME(event_start)) AS day' . " FROM {$tEvent}, {$tCat}";
         //---------------------------------------------------
         $tw   = [];
         $tw[] = 'te.cat_id = tc.cat_id';
@@ -2282,48 +2291,24 @@ class EventHandler extends ExtcalPersistableObjectHandler
             $tw[] .= "day(FROM_UNIXTIME(event_start)) = {$day}";
         }
 
-        //echoArray($queryarray,false);
         if (!\is_array($queryarray)) {
-            $queryarray = (('' != $queryarray) ? \explode(' ', $queryarray) : '');
+            $queryarray = \array_map([$this, 'escapeWord'], \preg_split('/\s+/', \trim((string)$queryarray), -1, \PREG_SPLIT_NO_EMPTY));
         }
-
-        if (\is_array($queryarray)) {
-            $tFields = [
-                'te.event_title',
-                'te.event_desc',
-                'te.event_contact',
-                'te.event_address',
-                'tc.cat_name',
-            ];
-            $t       = [];
-            foreach ($queryarray as $i => $iValue) {
-                $t1[] = " %1\$s LIKE '#{$queryarray[$i]}#' ";
-            }
-
-            $flt = '(' . \implode(" {$andor} ", $t1) . ')';
-
-            $t = [];
-            foreach ($tFields as $h => $hValue) {
-                $t[] = \sprintf($flt, $tFields[$h]);
-            }
-
-            $filtre = \implode(' OR ', $t);
-            $filtre = \str_replace('#', '%', $filtre);
-            $tw[]   = '(' . $filtre . ')';
+        if ($queryarray) {
+            $tw[] = $this->wordsCondition($queryarray, $andor, ['te.event_title', 'te.event_desc', 'te.event_contact', 'te.event_address', 'tc.cat_name']);
         }
 
         $sql .= ' WHERE ' . \implode(' AND ', $tw);
         //------------------------------------------------------------
-        if (\count($orderBy) > 0) {
-            $t = [];
-            foreach ($orderBy as $hValue) {
-                if ('' != $hValue) {
-                    $t[] = $hValue;
-                }
+        $t = [];
+        foreach ((array)$orderBy as $hValue) {
+            // only what the form offers
+            if (\preg_match('/^(year|month|event_title|cat_name|event_id) (ASC|DESC)\z/', (string)$hValue)) {
+                $t[] = $hValue;
             }
-            if (\count($t) > 0) {
-                $sql .= ' ORDER BY ' . \implode(',', $t);
-            }
+        }
+        if ($t) {
+            $sql .= ' ORDER BY ' . \implode(',', $t);
         }
 
         //----------------------------------------------------------------
@@ -2416,36 +2401,11 @@ class EventHandler extends ExtcalPersistableObjectHandler
         }
         $sql .= " AND {$tEvent}.cat_id IN " . $in . '';
         if (0 != $userId) {
-            $sql .= " AND event_submitter = '" . $userId . "'";
+            $sql .= ' AND event_submitter = ' . (int)$userId;
         }
-
-        //echoArray($queryarray,false);
-        if (\is_array($queryarray)) {
-            /*
-            $sql .= " AND ((event_title LIKE '%$queryarray[0]%' OR event_desc LIKE '%$queryarray[0]%' OR event_contact LIKE '%$queryarray[0]%' OR event_address LIKE '%$queryarray[0]%')";
-            for ($i = 1; $i < $count; ++$i) {
-                $sql .= " $andor ";
-                $sql .= "(event_title LIKE '%$queryarray[0]%' OR event_desc LIKE '%$queryarray[0]%' OR event_contact LIKE '%$queryarray[0]%' OR event_address LIKE '%$queryarray[0]%')";
-            }
-            $sql .= ") ";
-            */
-
-            $tFields = ['event_title', 'event_desc', 'event_contact', 'event_address', 'cat_name'];
-            $t       = [];
-            foreach ($queryarray as $i => $iValue) {
-                $t1[] = " %1\$s LIKE '#{$queryarray[$i]}#' ";
-            }
-
-            $flt = '(' . \implode(" {$andor} ", $t1) . ')';
-
-            $t = [];
-            foreach ($tFields as $h => $hValue) {
-                $t[] = \sprintf($flt, $tFields[$h]);
-            }
-
-            $filtre = \implode(' OR ', $t);
-            $filtre = \str_replace('#', '%', $filtre);
-            $sql    .= " AND ($filtre)";
+        if (\is_array($queryarray) && $queryarray) {
+            // the search of XOOPS has escaped the words already
+            $sql .= ' AND ' . $this->wordsCondition($queryarray, $andor, ['event_title', 'event_desc', 'event_contact', 'event_address', 'cat_name']);
         }
 
         if ('' != $criteresPlus) {
@@ -2539,4 +2499,66 @@ class EventHandler extends ExtcalPersistableObjectHandler
     }
 
     //-------------------------------------------------
-} // -------- Fin e la classe ---------------------
+
+    /**
+     * May the current user change this event (and put it into this category)?
+     * Administrators of the module may; others need the right to edit, and only for their own events.
+     *
+     * @param int      $eventId
+     * @param int|null $catId the category the event shall go to
+     *
+     * @return bool
+     */
+    public function mayChange($eventId, $catId = null)
+    {
+        $user = $GLOBALS['xoopsUser'] ?? null;
+        if (!$user instanceof \XoopsUser) {
+            return false;
+        }
+        if ($user->isAdmin(Helper::getInstance()->getModule()->getVar('mid'))) {
+            return (bool)$this->getEventWithNotApprove((int)$eventId, true);
+        }
+        $event = $this->getEventWithNotApprove((int)$eventId);
+
+        return $event && (int)$event->getVar('event_submitter') === (int)$user->getVar('uid')
+               && $this->extcalPerm->isAllowed($user, 'extcal_cat_edit', null === $catId ? (int)$event->getVar('cat_id') : (int)$catId);
+    }
+
+    /**
+     * @param string $word
+     *
+     * @return string
+     */
+    private function escapeWord($word)
+    {
+        return \mb_substr($this->db->quoteString($word), 1, -1);
+    }
+
+    /**
+     * The condition for the words of a search.
+     *
+     * @param string[] $words  already escaped for the database
+     * @param string   $andor
+     * @param string[] $fields
+     *
+     * @return string
+     */
+    private function wordsCondition(array $words, $andor, array $fields)
+    {
+        $glue  = 'OR' === \mb_strtoupper((string)$andor) ? ' OR ' : ' AND ';
+        $found = [];
+        foreach ($fields as $field) {
+            $one = [];
+            foreach ($words as $word) {
+                if ('' !== (string)$word) {
+                    $one[] = $field . " LIKE '%" . $word . "%'";
+                }
+            }
+            if ($one) {
+                $found[] = '(' . \implode($glue, $one) . ')';
+            }
+        }
+
+        return $found ? '(' . \implode(' OR ', $found) . ')' : '1 = 1';
+    }
+}

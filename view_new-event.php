@@ -20,14 +20,17 @@ global $xoopsUser, $xoopsTpl;
 /* ========================================================================== */
 //Extcal\Utility::echoArray($_GET);
 
-$eventId = ($_GET['event'] ?? 0);
-$action  = ($_GET['action'] ?? 'edit');
+$eventId = Request::getInt('event', 0, 'GET');
+$action  = 'clone' === Request::getCmd('action', 'edit', 'GET') ? 'clone' : 'edit';
+if ($eventId > 0 && 'edit' === $action && !$eventHandler->mayChange($eventId)) {
+    redirect_header('index.php', 3, _NOPERM);
+}
 
 //------------------------------------------------------------------------------
 
 //exit;
 /** @var Perm $permHandler */
-if (count($permHandler->getAuthorizedCat($xoopsUser, 'extcal_cat_submit')) > 0) {
+if (count($permHandler->getAuthorizedCat($xoopsUser, 'extcal_cat_submit')) > 0 || ($eventId > 0 && 'edit' === $action)) {
     require_once XOOPS_ROOT_PATH . '/header.php';
 
     // Title of the page
@@ -38,6 +41,9 @@ if (count($permHandler->getAuthorizedCat($xoopsUser, 'extcal_cat_submit')) > 0) 
         $form = $eventHandler->getEventForm();
     } else {
         $form = $eventHandler->getEventForm('user', $action, ['event_id' => $eventId]);
+    }
+    if (!$form) {
+        redirect_header('index.php', 3, _NOPERM);
     }
     $xoopsTpl->assign('formEdit', $form->render());
 

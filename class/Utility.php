@@ -56,6 +56,21 @@ class Utility extends Common\SysUtility
     }
 
     /**
+     * The name of a picture that the upload of this module has made, or an empty text for anything else.
+     *
+     * @param mixed  $name
+     * @param string $prefix
+     *
+     * @return string
+     */
+    public static function uploadedPictureName($name, $prefix = 'event_')
+    {
+        $name = \is_string($name) ? \basename($name) : '';
+
+        return \preg_match('/^' . $prefix . '[A-Za-z0-9._-]+\.(gif|jpe?g|png)\z/i', $name) ? $name : '';
+    }
+
+    /**
      * @param $REQUEST
      * @param $event_picture1
      * @param $event_picture2
@@ -91,23 +106,22 @@ class Utility extends Common\SysUtility
                     } elseif (2 == $j) {
                         $event_picture2 = $upload->getSavedFileName();
                     }
-                } elseif (!empty($REQUEST['file' . $j])) {
+                } elseif ('' !== self::uploadedPictureName($REQUEST['file' . $j] ?? '')) {
                     if (1 == $j) {
-                        $event_picture1 = $REQUEST['file' . $j];
+                        $event_picture1 = self::uploadedPictureName($REQUEST['file' . $j]);
                     } elseif (2 == $j) {
-                        $event_picture2 = $REQUEST['file' . $j];
+                        $event_picture2 = self::uploadedPictureName($REQUEST['file' . $j]);
                     }
                 }
             } else {
-                $url_event = XOOPS_ROOT_PATH . '/uploads/extcal/' . $REQUEST['file' . $j];
                 if (1 == $j) {
                     $event_picture1 = '';
                 } elseif (2 == $j) {
                     $event_picture2 = '';
                 }
-                if (\is_file($url_event)) {
-                    \chmod($url_event, 0777);
-                    \unlink($url_event);
+                $name = self::uploadedPictureName($REQUEST['file' . $j] ?? '');
+                if (1 === $delimg && '' !== $name && \is_file($uploaddir_event . $name)) {
+                    \unlink($uploaddir_event . $name);
                 }
             }
         }

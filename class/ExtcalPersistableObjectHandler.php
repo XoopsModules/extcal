@@ -132,7 +132,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return array
      */
-    public function &getObjects(\CriteriaElement $criteria = null, $idAsKey = false, $asObject = true)
+    public function &getObjects(?\CriteriaElement $criteria = null, $idAsKey = false, $asObject = true)
     {
         $ret   = [];
         $limit = $start = 0;
@@ -206,7 +206,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return array
      */
-    public function getList(\CriteriaElement $criteria = null, $limit = 0, $start = 0)
+    public function getList(?\CriteriaElement $criteria = null, $limit = 0, $start = 0)
     {
         $ret = [];
         if (null === $criteria) {
@@ -251,7 +251,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return int|array count of objects
      */
-    public function getCount(\CriteriaElement $criteria = null)
+    public function getCount(?\CriteriaElement $criteria = null)
     {
         $field   = '';
         $groupby = false;
@@ -408,7 +408,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return bool
      */
-    public function updateAll($fieldname, $fieldvalue, \CriteriaElement $criteria = null, $force = false)
+    public function updateAll($fieldname, $fieldvalue, ?\CriteriaElement $criteria = null, $force = false)
     {
         $setClause = $fieldname . ' = ';
         if (\is_numeric($fieldvalue)) {
@@ -469,7 +469,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      * @param bool             $asObject
      * @return bool
      */
-    public function deleteAll(\CriteriaElement $criteria = null, $force = true, $asObject = false)
+    public function deleteAll(?\CriteriaElement $criteria = null, $force = true, $asObject = false)
     {
         if (isset($criteria) && $criteria !== null) {
             $sql = 'DELETE FROM ' . $this->table;
@@ -622,7 +622,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return array|string
      */
-    public function getSum(\CriteriaCompo $criteria = null, $sum = '*')
+    public function getSum(?\CriteriaCompo $criteria = null, $sum = '*')
     {
         $field   = '';
         $groupby = false;
@@ -660,7 +660,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return array|string
      */
-    public function getMax(\CriteriaCompo $criteria = null, $max = '*')
+    public function getMax(?\CriteriaCompo $criteria = null, $max = '*')
     {
         $field   = '';
         $groupby = false;
@@ -698,7 +698,7 @@ class ExtcalPersistableObjectHandler extends \XoopsPersistableObjectHandler //Xo
      *
      * @return int
      */
-    public function getAvg(\CriteriaCompo $criteria = null, $avg = '*')
+    public function getAvg(?\CriteriaCompo $criteria = null, $avg = '*')
     {
         $field = '';
 

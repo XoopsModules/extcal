@@ -36,7 +36,11 @@ $helper = Helper::getInstance();
 $eventId = \Xmf\Request::getInt('event', 0, 'GET');
 
 $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
-$event        = $eventHandler->objectToArray($eventHandler->getEvent($eventId), ['cat_id']);
+$eventObj     = $eventHandler->getEvent($eventId);
+if (!$eventObj) {
+    redirect_header('index.php', 3, _NOPERM);
+}
+$event = $eventHandler->objectToArray($eventObj, ['cat_id']);
 
 //adding location
 /** @var LocationHandler $locationHandler */

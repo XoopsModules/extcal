@@ -37,6 +37,9 @@ $moduleId = $helper->getModule()->getVar('mid');
 
 switch ($step) {
     case 'enreg':
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('permissions.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
 
         /** @var \XoopsGroupPermHandler $grouppermHandler */
         $grouppermHandler = xoops_getHandler('groupperm');
@@ -47,9 +50,9 @@ switch ($step) {
         $criteria->add(new \Criteria('gperm_modid', $moduleId));
         $grouppermHandler->deleteAll($criteria);
 
-        foreach ($_POST['perms']['extcal_perm_mask']['group'] as $groupId => $perms) {
-            foreach (array_keys($perms) as $perm) {
-                $grouppermHandler->addRight('extcal_perm_mask', $perm, $groupId, $moduleId);
+        foreach ((array)($_POST['perms']['extcal_perm_mask']['group'] ?? []) as $groupId => $perms) {
+            foreach (array_keys((array)$perms) as $perm) {
+                $grouppermHandler->addRight('extcal_perm_mask', (int)$perm, (int)$groupId, $moduleId);
             }
         }
 
@@ -129,6 +132,7 @@ switch ($step) {
         }
         echo '<input type="hidden" name="type" value="public">';
         echo '<input type="hidden" name="step" value="enreg">';
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo '<tr><td colspan="8" style="text-align:center;" class="head"><input type="submit" value="' . _SUBMIT . '"></td></tr></form>';
         echo '</table><br>';
 

@@ -1,3 +1,14 @@
+<h5>2.41.0 Stable  [2026-12-27]</h5>  Dev: XOOPS 2.5.11 and 2.7.5, PHP 7.4 and 8.x
+<hr>
+A maintenance release. All sites with an older version should update.
+- improved: some weaker areas are hardened
+- fixed: administration, delete of several events at once
+- fixed: preview of an event, and the mail for participants (their templates were missing)
+- fixed: search without a month
+- changed: HTML in the description and address of an event works only when "Allow HTML" is on in the preferences
+- changed: the mail for participants no longer lists the e-mail addresses of the others
+- removed: files that no page used (old updater, tar library, examples of PEAR Calendar, old tests)
+
 <h5>2.5.0 Alpha  [2023-04-08]</h5>  Dev: Xoops 2.5.11, PHP 8.0
 <hr>
 - moved to sematic versioning (goffy)

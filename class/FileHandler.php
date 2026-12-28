@@ -30,10 +30,13 @@ require_once XOOPS_ROOT_PATH . '/class/uploader.php';
  */
 class FileHandler extends ExtcalPersistableObjectHandler
 {
+    /** kinds of files that are never accepted, also when an old setting lists them */
+    const NEVER = ['asc', 'bin', 'class', 'csh', 'css', 'dcr', 'dir', 'dll', 'dtd', 'dxr', 'ent', 'exe', 'htm', 'html', 'js', 'php', 'php3', 'php5', 'phtml', 'sgm', 'sgml', 'sh', 'smi', 'smil', 'so', 'spl', 'svg', 'swf', 'tcl', 'xht', 'xhtml', 'xml', 'xsl'];
+
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -51,9 +54,16 @@ class FileHandler extends ExtcalPersistableObjectHandler
         $userId = $GLOBALS['xoopsUser'] ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
 
         $allowedMimeType = [];
-        $mimeType        = require_once XOOPS_ROOT_PATH . '/include/mimetypes.inc.php';
-        foreach ($GLOBALS['xoopsModuleConfig']['allowed_file_extention'] as $fileExt) {
-            $allowedMimeType[] = $mimeType[$fileExt];
+        $mimeType        = require XOOPS_ROOT_PATH . '/include/mimetypes.inc.php';
+        $extensions      = \array_diff((array)Helper::getInstance()->getConfig('allowed_file_extention'), self::NEVER);
+        foreach ($extensions as $fileExt) {
+            if (isset($mimeType[$fileExt])) {
+                $allowedMimeType[] = $mimeType[$fileExt];
+            }
+        }
+        $extension = \mb_strtolower(\pathinfo((string)($_FILES['event_file']['name'] ?? ''), \PATHINFO_EXTENSION));
+        if (!$allowedMimeType || !\in_array($extension, $extensions, true)) {
+            return false;
         }
 
         $uploader = new \XoopsMediaUploader(XOOPS_ROOT_PATH . '/uploads/extcal', $allowedMimeType, 3145728);
@@ -115,19 +125,9 @@ class FileHandler extends ExtcalPersistableObjectHandler
         $criteria->add(new \Criteria('file_approved', 1));
         $criteria->add(new \Criteria('event_id', $eventId));
 
-        if (\Xmf\Request::hasVar('filetokeep', 'POST')) {
-            if (\is_array($_POST['filetokeep'])) {
-                $count = \count($_POST['filetokeep']);
-                $in    = '(' . $_POST['filetokeep'][0];
-                \array_shift($_POST['filetokeep']);
-                foreach ($_POST['filetokeep'] as $elmt) {
-                    $in .= ',' . $elmt;
-                }
-                $in .= ')';
-            } else {
-                $in = '(' . $_POST['filetokeep'] . ')';
-            }
-            $criteria->add(new \Criteria('file_id', $in, 'NOT IN'));
+        $keep = \array_filter(\array_map('intval', (array)($_POST['filetokeep'] ?? [])));
+        if ($keep) {
+            $criteria->add(new \Criteria('file_id', '(' . \implode(',', $keep) . ')', 'NOT IN'));
         }
 
         $files = $this->getObjects($criteria);
@@ -173,7 +173,7 @@ class FileHandler extends ExtcalPersistableObjectHandler
      */
     public function _deleteFile($file)
     {
-        if (\file_exists(XOOPS_ROOT_PATH . '/uploads/extcal/' . $file->getVar('file_name'))) {
+        if (\is_file(XOOPS_ROOT_PATH . '/uploads/extcal/' . $file->getVar('file_name'))) {
             \unlink(XOOPS_ROOT_PATH . '/uploads/extcal/' . $file->getVar('file_name'));
         }
     }

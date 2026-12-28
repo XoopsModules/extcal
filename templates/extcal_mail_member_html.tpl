@@ -28,7 +28,7 @@
 <table style="border:1px;width=100%;border-spacing:0;padding:4px;table-border-color-light:#C0C0C0;border-color:#FFFFFF;background-color:#CCCCCC">
 
     <tr>
-        <td style='text-align:center' colspan='4'>
+        <td style='text-align:center' colspan='3'>
             <b><{$smarty.const._MD_EXTCAL_MEMBERS_LIST}><{$br}></b>
         </td>
     </tr>
@@ -39,9 +39,6 @@
             </td>
             <td>
                 <{$member.uname}>
-            </td>
-            <td>
-                <{$member.email}>
             </td>
             <td>
                 <{$member.status}>

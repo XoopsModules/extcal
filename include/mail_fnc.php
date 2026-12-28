@@ -26,7 +26,6 @@ use XoopsModules\Extcal\{
 };
 
 require_once dirname(dirname(dirname(__DIR__))) . '/class/uploader.php';
-require_once dirname(dirname(dirname(__DIR__))) . '/class/mail/phpmailer/class.phpmailer.php'; // First we require_once the PHPMailer libary in our script
 // require_once  dirname(__DIR__) . '/class/Utility.php';
 require_once __DIR__ . '/constantes.php';
 require_once dirname(dirname(dirname(__DIR__))) . '/class/template.php';
@@ -103,8 +102,7 @@ __sql__;
     //--------------------------------------------------------------
     //Recuperation des données des membres présents
     $sql = <<<__sql__
-SELECT tu.uid, if(tu.name='', tu.uname, tu.name) AS name,   tu.uname,   tu.email,
-        tm.status
+SELECT tu.uid, if(tu.name='', tu.uname, tu.name) AS name,   tu.uname,   tu.email
 FROM {$tblMember} tm,
      {$tblUsers}  tu
 WHERE tm.uid = tu.uid
@@ -121,8 +119,7 @@ __sql__;
     //--------------------------------------------------------------
     //Recuperation des données des membres absents
     $sql = <<<__sql__
-SELECT tu.uid, if(tu.name='', tu.uname, tu.name) AS name,   tu.uname,   tu.email,
-        tm.status
+SELECT tu.uid, if(tu.name='', tu.uname, tu.name) AS name,   tu.uname,   tu.email
 FROM {$tblNotMember} tm,
      {$tblUsers}  tu
 WHERE tm.uid = tu.uid

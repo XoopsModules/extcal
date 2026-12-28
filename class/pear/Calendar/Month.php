@@ -72,6 +72,9 @@ require_once CALENDAR_ROOT . 'Calendar.php';
  */
 class Calendar_Month extends Calendar
 {
+    /** @var int the first day of the week */
+    public $firstDay;
+
     /**
      * Constructs Calendar_Month.
      *

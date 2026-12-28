@@ -131,6 +131,20 @@ function xoops_module_update_extcal(\XoopsModule $module, $prevVersion = null)
     $migrator = new Common\Migrate($configurator);
     //$migrator->synchronizeSchema(); // TODO goffy: deactivate temporary, as it deletes columns from extcal_cat
 
+    // files of older versions that no page uses
+    foreach (['admin/upgrade.php', 'class/pclerror.lib.php', 'class/pcltar.lib.php', 'class/pcltrace.lib.php', 'templates/extcal_mail_member_tpl.tpl', 'templates/blocks/test.tpl', 'class/pear/Calendar/docs', 'class/pear/Calendar/tests', 'tests'] as $path) {
+        $path = $GLOBALS['xoops']->path('modules/' . $moduleDirName . '/' . $path);
+        if (is_file($path)) {
+            @unlink($path);
+        } elseif (is_dir($path) && !is_link($path)) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($files as $file) {
+                $file->isDir() && !$file->isLink() ? @rmdir($file->getPathname()) : @unlink($file->getPathname());
+            }
+            @rmdir($path);
+        }
+    }
+
     if ($previousVersion < 240) {
         //delete old HTML templates
         if (count($configurator->templateFolders) > 0) {

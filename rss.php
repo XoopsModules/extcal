@@ -29,7 +29,11 @@ header('Content-Type:text/xml; charset=utf-8');
 $tpl          = new \XoopsTpl();
 $tpl->caching = 0;
 $tpl->xoops_setCacheTime($helper->getConfig('rss_cache_time') * _EXTCAL_TS_MINUTE);
-if (!$tpl->is_cached('db:extcal_rss.tpl', $cat)) {
+// one copy for each category and each set of groups
+$groups = $xoopsUser ? $xoopsUser->getGroups() : [XOOPS_GROUP_ANONYMOUS];
+sort($groups);
+$cacheId = 'extcal_rss|' . $cat . '|' . implode('-', array_map('intval', $groups));
+if (!$tpl->isCached('db:extcal_rss.tpl', $cacheId)) {
     $events = $eventHandler->getUpcommingEvent($helper->getConfig('rss_nb_event'), $cat);
     if (is_array($events)) {
         $tempSitemap = htmlspecialchars($xoopsConfig['sitename'], ENT_QUOTES);
@@ -62,4 +66,4 @@ if (!$tpl->is_cached('db:extcal_rss.tpl', $cat)) {
         }
     }
 }
-$tpl->display('db:extcal_rss.tpl', $cat);
+$tpl->display('db:extcal_rss.tpl', $cacheId);

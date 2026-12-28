@@ -20,7 +20,7 @@
                 <th class='<{$trancheHeure.class}>' style="border: 1px solid #808080;width:50px">
                 </th>
                 <{foreach item=jour from=$trancheHeure.jours}>
-                    <th class='<{$trancheHeure.class}>' style="border: 1px solid #808080;width:<{$params.colJourWidth}>%">
+                    <th class='<{$trancheHeure.class}>' style="border: 1px solid #808080;width:<{$params.colJourWidth|default:90}>%">
                         <{$jour.jour}><br><{$jour.caption}>
                     </th>
                 <{/foreach}>

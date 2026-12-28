@@ -13,18 +13,23 @@
  * @copyright    {@link https://xoops.org/ XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2 or later}
  * @package      extcal
- * @since
  * @author       XOOPS Development Team,
  */
+
+use Xmf\Request;
+use XoopsModules\Extcal\Helper;
+
 require_once dirname(dirname(__DIR__)) . '/mainfile.php';
-$com_itemid = \Xmf\Request::getInt('com_itemid', 0, 'GET');
-/** @var \XoopsMySQLDatabase $xoopsDB */
+$com_itemid = Request::getInt('com_itemid', 0, 'GET');
 if ($com_itemid > 0) {
-    // Get link title
-    $sql            = 'SELECT event_title, event_desc FROM ' . $xoopsDB->prefix('extcal_event') . ' WHERE event_id=' . $com_itemid . ' ';
-    $result         = $xoopsDB->query($sql);
-    $row            = $xoopsDB->fetchArray($result);
-    $com_replytitle = $row['event_title'];
-    $com_replytext  = $row['event_desc'];
+    require_once __DIR__ . '/preloads/autoloader.php';
+    require_once __DIR__ . '/include/constantes.php';
+    // only for an event that the visitor may see
+    $event = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT)->getEvent($com_itemid);
+    if (!$event) {
+        redirect_header('index.php', 3, _NOPERM);
+    }
+    $com_replytitle = $event->getVar('event_title', 'n');
+    $com_replytext  = $event->getVar('event_desc');
     require_once XOOPS_ROOT_PATH . '/include/comment_new.php';
 }

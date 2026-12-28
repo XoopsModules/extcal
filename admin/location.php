@@ -21,7 +21,8 @@ use Xmf\Request;
 use Xmf\Module\Admin;
 use XoopsModules\Extcal\{
     Helper,
-    LocationHandler
+    LocationHandler,
+    Utility
 };
 
 // Include xoops admin header
@@ -60,7 +61,7 @@ xoops_cp_header();
 
 $op = 'liste';
 if (Request::hasVar('op', 'REQUEST')) {
-    $op = $_REQUEST['op'];
+    $op = Request::getCmd('op', 'liste');
 }
 
 //appel du menu admin
@@ -83,15 +84,15 @@ switch ($op) {
 
         $criteria = new \CriteriaCompo();
         if (Request::hasVar('limit', 'REQUEST')) {
-            $criteria->setLimit($_REQUEST['limit']);
-            $limit = $_REQUEST['limit'];
+            $limit = max(1, Request::getInt('limit', 10));
+            $criteria->setLimit($limit);
         } else {
             $criteria->setLimit(10);
             $limit = 10;
         }
         if (Request::hasVar('start', 'REQUEST')) {
-            $criteria->setStart($_REQUEST['start']);
-            $start = $_REQUEST['start'];
+            $start = max(0, Request::getInt('start', 0));
+            $criteria->setStart($start);
         } else {
             $criteria->setStart(0);
             $start = 0;
@@ -183,21 +184,21 @@ switch ($op) {
             $obj = $locationHandler->create();
         }
 
-        $obj->setVar('nom', $_REQUEST['nom']);
-        $obj->setVar('description', $_REQUEST['description']);
-        $obj->setVar('categorie', $_REQUEST['categorie']);
-        $obj->setVar('adresse', $_REQUEST['adresse']);
-        $obj->setVar('adresse2', $_REQUEST['adresse2']);
-        $obj->setVar('cp', $_REQUEST['cp']);
-        $obj->setVar('ville', $_REQUEST['ville']);
-        $obj->setVar('tel_fixe', $_REQUEST['tel_fixe']);
-        $obj->setVar('tel_portable', $_REQUEST['tel_portable']);
-        $obj->setVar('mail', $_REQUEST['mail']);
-        $obj->setVar('site', $_REQUEST['site']);
-        $obj->setVar('horaires', $_REQUEST['horaires']);
-        $obj->setVar('divers', $_REQUEST['divers']);
-        $obj->setVar('tarifs', $_REQUEST['tarifs']);
-        $obj->setVar('map', $_REQUEST['map']);
+        $obj->setVar('nom', $_POST['nom'] ?? '');
+        $obj->setVar('description', $_POST['description'] ?? '');
+        $obj->setVar('categorie', $_POST['categorie'] ?? '');
+        $obj->setVar('adresse', $_POST['adresse'] ?? '');
+        $obj->setVar('adresse2', $_POST['adresse2'] ?? '');
+        $obj->setVar('cp', $_POST['cp'] ?? '');
+        $obj->setVar('ville', $_POST['ville'] ?? '');
+        $obj->setVar('tel_fixe', $_POST['tel_fixe'] ?? '');
+        $obj->setVar('tel_portable', $_POST['tel_portable'] ?? '');
+        $obj->setVar('mail', $_POST['mail'] ?? '');
+        $obj->setVar('site', $_POST['site'] ?? '');
+        $obj->setVar('horaires', $_POST['horaires'] ?? '');
+        $obj->setVar('divers', $_POST['divers'] ?? '');
+        $obj->setVar('tarifs', $_POST['tarifs'] ?? '');
+        $obj->setVar('map', $_POST['map'] ?? '');
 
         //Logo
         $uploaddir_location = XOOPS_ROOT_PATH . '/uploads/extcal/location/';
@@ -222,15 +223,14 @@ switch ($op) {
                 } else {
                     $logo = $upload->getSavedFileName();
                 }
-            } elseif (!empty($_REQUEST['file'])) {
-                $logo = Request::getString('file', '');
+            } else {
+                $logo = Utility::uploadedPictureName(Request::getString('file', ''), 'location_');
             }
         } else {
             $logo         = '';
-            $url_location = XOOPS_ROOT_PATH . '/uploads/extcal/location/' . Request::getString('file', '');
-            if (is_file($url_location)) {
-                chmod($url_location, 0777);
-                unlink($url_location);
+            $old          = Utility::uploadedPictureName(Request::getString('file', ''), 'location_');
+            if (1 === $delimg && '' !== $old && is_file($uploaddir_location . $old)) {
+                unlink($uploaddir_location . $old);
             }
         }
         $obj->setVar('logo', $logo);

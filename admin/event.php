@@ -37,13 +37,6 @@ require_once XOOPS_ROOT_PATH . '/class/pagenav.php';
 /** @var Helper $helper */
 $helper = Helper::getInstance();
 
-//TODO get individual variables
-$gepeto = array_merge($_GET, $_POST);
-//while (list($k, $v) = each($gepeto)) {
-foreach ($gepeto as $k => $v) {
-    ${$k} = $v;
-}
-
 $op = Request::getCmd('op', '');
 
 //--------------------------------------------------------------------
@@ -56,6 +49,7 @@ function deleteEvents($ids)
 {
     /** @var EventHandler $eventHandler */
     $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
+    $ids          = implode(',', array_filter(array_map('intval', explode(',', (string)$ids)))) ?: '0';
     $criteria     = new \Criteria('event_id', "($ids)", 'IN');
 
     //Supression des images
@@ -64,15 +58,17 @@ function deleteEvents($ids)
     //    while (list($k, $t) = each($rst)) {
     foreach ($rst as $k => $t) {
         if ('' != $t['event_picture1']) {
-            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . $t['event_picture1'];
-            unlink($f);
-            echo $f . '<br>';
+            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . basename($t['event_picture1']);
+            if (is_file($f)) {
+                unlink($f);
+            }
         }
 
         if ('' != $t['event_picture2']) {
-            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . $t['event_picture1'];
-            unlink($f);
-            echo $f . '<br>';
+            $f = XOOPS_ROOT_PATH . '/uploads/extcal/' . basename($t['event_picture2']);
+            if (is_file($f)) {
+                unlink($f);
+            }
         }
     }
 
@@ -87,6 +83,9 @@ switch ($op) {
 
         $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
         $fileHandler  = Helper::getInstance()->getHandler(_EXTCAL_CLN_FILE);
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('event.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
         // $t = print_r($_POST,true);
         // echo "<pre>{$t}</pre><br>";
         // exit;
@@ -104,7 +103,7 @@ switch ($op) {
 
         //exit;
         ///////////////////////////////////////////////////////////////////////////////
-        Utility::loadImg($_REQUEST, $event_picture1, $event_picture2);
+        Utility::loadImg($_POST, $event_picture1, $event_picture2);
         ///////////////////////////////////////////////////////////////////////////////
         $data = [
             'event_title'        => Request::getString('event_title', '', 'POST'),
@@ -129,10 +128,11 @@ switch ($op) {
         ];
 
         // Event edited
-        if (Request::hasVar('event_id', 'POST')) {
+        if (Request::getInt('event_id', 0, 'POST') > 0) {
             if (!$eventHandler->modifyEvent(Request::getInt('event_id', 0, 'POST'), $data)) {
                 redirect_header('event.php', 3, _AM_EXTCAL_EVENT_EDIT_FAILED, false);
             } else {
+                $fileHandler->updateEventFile(Request::getInt('event_id', 0, 'POST'));
                 $fileHandler->createFile(Request::getInt('event_id', 0, 'POST'));
                 redirect_header('event.php', 3, _AM_EXTCAL_EVENT_EDITED, false);
             }
@@ -150,7 +150,7 @@ switch ($op) {
                 $fileHandler->createFile($eventHandler->getInsertId());
                 $cat = $categoryHandler->getCat(Request::getInt('cat_id', 0, 'POST'), $xoopsUser, 'all');
                 $notificationHandler->triggerEvent('global', 0, 'new_event', ['EVENT_TITLE' => Request::getString('event_title', '', 'POST')]);
-                $notificationHandler->triggerEvent('category', Request::getInt('cat_id', 0, 'POST'),'new_event_cat',
+                $notificationHandler->triggerEvent('cat', Request::getInt('cat_id', 0, 'POST'),'new_event_cat',
                     [
                         'EVENT_TITLE' => Request::getString('event_title', '', 'POST'),
                         'CAT_NAME'    => $cat->getVar('cat_name'),
@@ -202,7 +202,7 @@ switch ($op) {
         $adminObject->displayNavigation(basename(__FILE__));
         //***************************************************************************************
 
-        $eventId      = $_GET['event_id'];
+        $eventId      = Request::getInt('event_id', 0, 'GET');
         $eventHandler = Helper::getInstance()->getHandler(_EXTCAL_CLN_EVENT);
 
         echo '<fieldset><legend style="font-weight:bold; color:#990000;">' . _MD_EXTCAL_EDIT_EVENT . '</legend>';
@@ -269,7 +269,7 @@ switch ($op) {
         }
 
         break;
-    case 'deleteSelection':
+    case 'deleteselection':
 
         xoops_cp_header();
         // @author      Gregory Mage (Aka Mage)
@@ -280,15 +280,15 @@ switch ($op) {
         //***************************************************************************************
         if (isset($_POST['deleteSelection'][0])) {
             $msg = _AM_EXTCAL_CONFIRM_DELETE_ALL;
-            $ids = array_keys($_POST['deleteAllEvents']);
+            $ids = array_keys(Request::getArray('deleteAllEvents', [], 'POST'));
         } else {
             $msg = _AM_EXTCAL_CONFIRM_DELETE_SELECTION;
-            $ids = array_keys($_POST['deleteEvents']);
+            $ids = array_keys(Request::getArray('deleteEvents', [], 'POST'));
         }
 
         //           $msg = ((isset($_POST['deleteSelection'][0])) ? _AM_EXTCAL_CONFIRM_DELETE_ALL : _AM_EXTCAL_CONFIRM_DELETE_SELECTION);
         //           $ids = array_keys($_POST['deleteEvents']);
-        $ids = implode(',', $ids);
+        $ids = implode(',', array_map('intval', $ids));
         //echo $ids.'<br>';
         $hiddens = ['event_ids' => $ids, 'form_delete' => '', 'confirm' => 1];
         //$hiddens = array('event_ids' => $_POST['deleteEvents'], 'form_delete' => '', 'confirm' => 1);
@@ -297,7 +297,7 @@ switch ($op) {
         xoops_cp_footer();
 
         break;
-    case 'deleteSelectionOK':
+    case 'deleteselectionok':
         //-----------------------------------------
         // $t = print_r($_GET,true);
         // echo "<hr><pre>{$t}</pre><hr>";
@@ -313,7 +313,7 @@ switch ($op) {
                 redirect_header('index.php', 3, _NOPERM . '<br>' . implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
             }
 
-            deleteEvents($_POST['event_ids']);
+            deleteEvents(Request::getString('event_ids', '', 'POST'));
 
             redirect_header('event.php', 3, _AM_EXTCAL_EVENTS_DELETED, false);
         }

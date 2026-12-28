@@ -85,9 +85,13 @@ $xoopsTpl->assign('location', $location);
 
 $date = mktime(0, 0, 0, date('m'), date('d'), date('y'));
 
-$requete = $xoopsDB->query('SELECT event_id, event_title, event_desc, event_picture1, event_start FROM ' . $xoopsDB->prefix('extcal_event') . " WHERE event_location='" . $location_id . "' AND event_start >='" . $date . "'");
+$allowedCats = array_map('intval', $permHandler->getAuthorizedCat($xoopsUser, 'extcal_cat_view'));
+$requete     = $xoopsDB->query(
+    'SELECT event_id, event_title, event_desc, event_picture1, event_start FROM ' . $xoopsDB->prefix('extcal_event') . ' WHERE event_approved = 1 AND event_location = ' . $location_id . ' AND event_start >= ' . $date
+    . ' AND cat_id IN (' . (implode(',', $allowedCats) ?: '0') . ')'
+);
 while (false !== ($donnees = $xoopsDB->fetchArray($requete))) {
-    if ($donnees['event_desc'] > 210) {
+    if (mb_strlen($donnees['event_desc']) <= 210) {
         $event_desc = $donnees['event_desc'];
     } else {
         $event_desc = mb_substr($donnees['event_desc'], 0, 210) . '...';
@@ -97,8 +101,8 @@ while (false !== ($donnees = $xoopsDB->fetchArray($requete))) {
         [
             'event_picture1' => $donnees['event_picture1'],
             'event_id'       => $donnees['event_id'],
-            'event_title'    => $donnees['event_title'],
-            'event_desc'     => $event_desc,
+            'event_title'    => htmlspecialchars($donnees['event_title'], ENT_QUOTES),
+            'event_desc'     => htmlspecialchars($event_desc, ENT_QUOTES),
             'event_start'    => date('Y-m-d', $donnees['event_start']),
         ]
     );

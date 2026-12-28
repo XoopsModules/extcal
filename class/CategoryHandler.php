@@ -37,7 +37,7 @@ class CategoryHandler extends ExtcalPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -184,7 +184,10 @@ class CategoryHandler extends ExtcalPersistableObjectHandler
      */
     public function addCatPermCriteria(\CriteriaCompo $criteria, $user, $perm = 'extcal_cat_view')
     {
-        $authorizedAccessCats = $this->extcalPerm->getAuthorizedCat($user, 'extcal_cat_view');
+        $authorizedAccessCats = $this->extcalPerm->getAuthorizedCat($user, $perm);
+        if ('extcal_cat_view' !== $perm) {
+            $authorizedAccessCats = \array_values(\array_intersect($authorizedAccessCats, $this->extcalPerm->getAuthorizedCat($user, 'extcal_cat_view')));
+        }
         $count                = \count($authorizedAccessCats);
         if ($count > 0) {
             $in = '(' . $authorizedAccessCats[0];

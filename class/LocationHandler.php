@@ -33,7 +33,7 @@ class LocationHandler extends ExtcalPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -70,7 +70,7 @@ class LocationHandler extends ExtcalPersistableObjectHandler
      * @return array
      */
     public function &getAll(
-        \CriteriaElement $criteria = null,
+        ?\CriteriaElement $criteria = null,
         $fields = null,
         $asObject = true,
         $id_as_key = true) //getAll($criteria = null, $asObject = false)
