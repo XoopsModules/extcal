@@ -34,20 +34,16 @@ function xoops_module_pre_install_extcal(\XoopsModule $module)
 
     /** @var Utility $utility */
     $utility = new Utility();
-    //check for minimum XOOPS version
-    $xoopsSuccess = $utility::checkVerXoops($module);
+    $ready   = $utility::isSiteReady($module);
 
-    // check for minimum PHP version
-    $phpSuccess = $utility::checkVerPhp($module);
-
-    if ($xoopsSuccess && $phpSuccess) {
+    if ($ready) {
         $moduleTables = &$module->getInfo('tables');
         foreach ($moduleTables as $table) {
             $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
         }
     }
 
-    return $xoopsSuccess && $phpSuccess;
+    return $ready;
 }
 
 /**

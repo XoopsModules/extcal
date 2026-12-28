@@ -38,6 +38,23 @@ class Utility extends Common\SysUtility
     //--------------- Custom module methods -----------------------------
 
     /**
+     * Does this site have everything the module needs? What is missing goes into the errors of the module.
+     */
+    public static function isSiteReady(\XoopsModule $module): bool
+    {
+        $ready   = self::checkVerXoops($module) && self::checkVerPhp($module);
+        $missing = \array_keys(\array_filter([
+            'ModuleTools 1.12' => !\class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class),
+            'XMF 1.6'          => !\class_exists(\Xmf\Permissions\PermissionPage::class),
+        ]));
+        if ($missing) {
+            $module->setErrors(\sprintf(\constant('CO_EXTCAL_ERROR_LIBRARIES'), \implode(', ', $missing)));
+        }
+
+        return $ready && !$missing;
+    }
+
+    /**
      * @param $REQUEST
      * @param $event_picture1
      * @param $event_picture2

@@ -25,10 +25,10 @@ if (!defined('XOOPS_ROOT_PATH') || !($GLOBALS['xoopsUser'] ?? null) instanceof \
 
 function xoops_module_pre_update_extcal(\XoopsModule $module): bool
 {
-    $utility = new Utility();
-    if (!$utility::checkVerXoops($module) || !$utility::checkVerPhp($module)) {
+    if (!Utility::isSiteReady($module)) {
         return false;
     }
+    $utility      = new Utility();
     $configurator = new Common\Configurator();
     foreach ($configurator->uploadFolders as $folder) {
         $utility::prepareFolder($folder);
@@ -43,6 +43,10 @@ function xoops_module_pre_update_extcal(\XoopsModule $module): bool
  */
 function xoops_module_update_extcal(\XoopsModule $module, $previousVersion = null): bool
 {
+    // XOOPS goes on with an update when the step before has refused it; then nothing of version 2 is deleted here
+    if (!Utility::isSiteReady($module)) {
+        return false;
+    }
     $previous = (string)$previousVersion;
     $number   = preg_match('/^(\d+)\.(\d+)/', $previous, $match) ? 100 * (int)$match[1] + (int)$match[2] : (int)$previous;
     foreach (['2_04' => 204, '2_15' => 215, '2_21' => 221, '2_28' => 228, '2_33' => 233, '2_34' => 234, '2_35' => 235, '2_37' => 237] as $key => $version) {
