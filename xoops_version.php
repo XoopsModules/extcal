@@ -37,9 +37,9 @@ require_once __DIR__ . '/include/agenda_fnc.php';
 setlocale(LC_TIME, $xoopsConfig['language']);
 
 //***************************************************************************************
-$modversion['version']          = '2.41.0';
+$modversion['version']          = '2.41.1';
 $modversion['module_status']    = 'Stable';
-$modversion['release_date']     = '2026/12/27';
+$modversion['release_date']     = '2026/12/28';
 $modversion['name']             = _MI_EXTCAL_NAME;
 $modversion['description']      = _MI_EXTCAL_DESC;
 $modversion['credits']          = 'Zoullou';

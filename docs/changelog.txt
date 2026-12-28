@@ -1,4 +1,4 @@
-<h5>2.41.1 [not released yet]</h5>
+<h5>2.41.1 Stable  [2026-12-28]</h5>  Dev: XOOPS 2.5.11 and 2.7.5, PHP 7.4 and 8.x
 <hr>
 - fixed: error message during the installation (liomj, #43)
 - fixed: the small calendar asked for a clock that does not exist (djculex, #40)
